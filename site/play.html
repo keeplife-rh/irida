@@ -245,7 +245,7 @@ body::before,body::after{display:none!important}
     <button class="btn ghost sm" id="forget" title="Delete this browser's key and start a new account">New key</button>
   </div>
   <div class="empty" id="empty" hidden>
-    <p>This account has no balance left. Fund it on the <a href="/fund">fund page</a> with the account above, or run the same code free on your own machine:</p>
+    <p id="emptymsg">This account has no balance left. Fund it on the <a href="/fund">fund page</a> with the account above, or run the same code free on your own machine:</p>
     <code id="localcmd"></code>
   </div>
   <div class="seg" role="group" aria-label="Worker">
@@ -273,7 +273,7 @@ body::before,body::after{display:none!important}
     <p class="hold" id="ghint" style="margin:8px 0 0">HTTPS on port 443, names only, <code>*.example.com</code> for subdomains. Addresses inside the node's network are refused. Keys for APIs go through the broker from the CLI: <code>irida secret add</code>.</p>
   </div>
   <div class="row" style="justify-content:space-between;margin-top:14px">
-    <span class="hold">Holds 0.01 USDG (up to 25 s). Unused seconds return to the balance.</span>
+    <span class="hold" id="holdtxt">Holds 0.01 USDG (up to 25 s). Unused seconds return to the balance.</span>
     <div class="row"><button class="btn ghost sm" id="share" type="button">Copy share link</button><button class="btn" id="run" disabled>Run in the sandbox</button></div>
   </div>
   </div>
@@ -553,11 +553,17 @@ for(const el of [$("files"),$("code")]){
 }
 $("code").addEventListener("keydown",(e)=>{if(e.key==="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText("    ",s,t.selectionEnd,"end")}if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){e.preventDefault();$("run").click()}});
 function localCmd(){$("localcmd").textContent=worker==="shell"?"save it as main.sh, then: npx irida run -- sh main.sh":`save it as main.${worker==="python"?"py":"js"}, then: npx irida run -- ${worker==="python"?"python3 main.py":"node main.js"}`}
-let balance=0;
+let balance=0,hold=0.01;const MIN_HOLD=0.0004;
 async function refresh(){
   try{const a=await jcall("GET","/v1/account");balance=Number(a.balance);
     $("bal").textContent=`${balance.toFixed(4)} USDG`+(a.trial?" (free trial)":"");
-    $("empty").hidden=balance>=0.01;$("run").disabled=balance<0.01||busy;$("rrgo").disabled=!RR||busy||!!nb||balance<RR.need;$("nbtoggle").disabled=!nb&&balance<0.01;localCmd();
+    // a run holds up to 0.01 USDG; with less than that left, it holds what is left (down to one second's worth)
+    hold=Math.min(0.01,Math.floor(balance*10000+1e-6)/10000);const can=hold>=MIN_HOLD;
+    $("holdtxt").textContent=`Holds ${hold>=0.01?"0.01":(can?hold.toFixed(4):"0.01")} USDG (up to ${Math.floor((can?hold:0.01)/0.0004)} s). Unused seconds return to the balance.`;
+    $("empty").hidden=can;
+    $("emptymsg").innerHTML=balance>0?`This account has ${balance.toFixed(4)} USDG left, less than one second of compute (0.0004 USDG). Fund it on the <a href="/fund">fund page</a> with the account above, or run the same code free on your own machine:`
+      :`This account has no balance left. Fund it on the <a href="/fund">fund page</a> with the account above, or run the same code free on your own machine:`;
+    $("run").disabled=!can||busy;$("rrgo").disabled=!RR||busy||!!nb||balance<RR.need;$("nbtoggle").disabled=!nb&&!can;localCmd();
   }catch(e){$("bal").textContent="node unreachable";$("run").disabled=true}
 }
 function command(code,name="main"){
@@ -573,7 +579,7 @@ $("run").onclick=async()=>{
   state("run","OPENING");let s=null,tick=null;seen=[];
   try{
     const h=hosts();gateReset();
-    s=await jcall("POST","/v1/sessions",{worker,budget:"0.01",...(h.length?{net:{allow:h}}:{})});
+    s=await jcall("POST","/v1/sessions",{worker,budget:hold.toFixed(4),...(h.length?{net:{allow:h}}:{})});
     const t0=Date.parse(s.opened),rate=Number(s.rate);
     tick=setInterval(()=>{const sec=Math.min(s.maxSeconds,Math.max(1,Math.ceil((Date.now()-t0)/1000)));$("m-s").textContent=sec;$("m-c").textContent=(sec*rate).toFixed(4)},200);
     state("run","RUNNING");print(`$ ${worker} · session ${s.session.slice(0,10)}… · ${s.net?"gate open to "+s.net.allow.join(", "):"no network"}\n`,"m");

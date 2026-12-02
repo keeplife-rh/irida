@@ -40,7 +40,7 @@ td.num{text-align:right}th.num{text-align:right}.st{color:var(--sig)}.st.warn{co
 .kv b{display:block;font:500 13.5px var(--mono);overflow-wrap:anywhere}.kv span{font-size:12px;color:var(--dim)}
 .kv input{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--warm);font:500 13.5px var(--mono);color:var(--warm);padding:0;outline:0}
 .execs{margin:14px 0 0;padding:0;list-style:none;font:12.5px/1.55 var(--mono)}.execs li{display:flex;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
-.execs .c{color:var(--dim);flex:none;width:64px;white-space:nowrap}.execs .t{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.execs .t em{font-style:normal;color:var(--warm)}
+.execs .c{color:var(--dim);flex:none;width:64px;white-space:nowrap}.execs .t{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.execs .t em{font-style:normal;color:var(--warm)}.execs .helper{margin-left:6px;padding:1px 6px;border-radius:5px;font-size:10.5px;color:var(--dim);border:1px solid rgba(255,255,255,.1)}
 .tamper{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .tamper p{margin:0;color:var(--dim);font-size:13.5px;max-width:520px}
 .row2{display:flex;gap:10px;flex-wrap:wrap}
@@ -73,7 +73,7 @@ pre.raw{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12
 
 <div class="wrap">
 <header><a class="logo" href="/"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="24" height="24" alt="" style="display:block"><span>Irida</span></a>
-<nav class="links"><a href="/play">Play</a><a href="/scan" aria-current="page">Scan</a><a href="/docs">Docs</a></nav></header>
+<nav class="links"><a href="/play">Playground</a><a href="/scan" aria-current="page">Scan</a><a href="/docs">Docs</a></nav></header>
 
 <main id="home">
   <div class="live"><i></i><b style="font-weight:inherit">Live · api.irida.run</b><span>· </span><span id="upd">loading</span></div>
@@ -102,7 +102,7 @@ pre.raw{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12
     <h2>Latest sessions</h2>
     <p class="sub">Newest first. Select a row to open its receipt.</p>
     <div class="scroll"><table><thead><tr><th>Closed</th><th>Session</th><th class="hide">Run</th><th class="hide">Gate</th><th class="num">Seconds</th><th class="num">Paid (USDG)</th><th class="hide">Batch</th></tr></thead><tbody id="rows"></tbody></table></div>
-    <div class="empty" id="empty" hidden>No sessions yet.</div>
+    <div class="empty" id="empty" hidden></div>
   </section>
   <section class="card">
     <h2>What a receipt proves</h2>
@@ -180,7 +180,7 @@ async function loadStats(){
     $("t-sessions").textContent=num(s.sessions);$("t-seconds").textContent=num(s.seconds);$("t-paid").textContent=Number(s.paid).toFixed(4);
     $("t-accounts").textContent=num(s.accounts);$("t-rate").textContent=n?Number(n.rate).toFixed(4):"-";
     const feed=await get("/api/scan/feed").catch(()=>null);
-    const rows=feed?feed.items:(s.recent||[]);$("empty").hidden=rows.length>0;
+    const rows=feed?feed.items:(s.recent||[]);$("empty").hidden=rows.length>0;$("empty").textContent=rows.length?"":"No sessions yet.";
     const kind={try:"keyless run",canary:"self-check",session:"session"};
     $("rows").innerHTML=rows.map((r)=>`<tr class="row" tabindex="0" data-id="${esc(r.session)}"><td title="${esc(r.closed)}">${ago(r.closed)}</td><td>${short(r.session)}</td>`
       +`<td class="hide"><span class="kind k-${esc(r.kind||"session")}">${esc(kind[r.kind]||"session")}</span> ${esc(r.worker)}</td>`
@@ -206,12 +206,14 @@ $("find").addEventListener("submit",(e)=>{e.preventDefault();const m=$("q").valu
 
 /* one receipt */
 let R=null,orig=null,editing=false;
+// steps the Playground adds around your code: a timestamp marker, then collecting the files your code wrote
+const helper=(cmd)=>/^mkdir -p "\$\(dirname '\.irida\/t'\)" && : > '\.irida\/t'$/.test(cmd)||/^find \. -type f -newer \.irida\/t /.test(cmd)||/^\[ -f '(.+)' \] && wc -c < '\1'$/.test(cmd);
 function describe(cmd){
   const up=/^printf %s '([A-Za-z0-9+/=]+)' \| base64 -d >> '(.+)'$/.exec(cmd);
   if(up)return`<em>upload</em> ${esc(up[2])} · ${Math.floor(up[1].length*3/4)-(up[1].endsWith("==")?2:up[1].endsWith("=")?1:0)} bytes`;
   const pl=/^printf %s '([A-Za-z0-9+/=]+)' \| base64 -d > ((?:main|cell\d+)\.(?:py|js)) && (python3|node) \2$/.exec(cmd);
   if(pl)return`<em>upload</em> ${esc(pl[2])} · ${Math.floor(pl[1].length*3/4)-(pl[1].endsWith("==")?2:pl[1].endsWith("=")?1:0)} bytes, then <em>run</em> ${esc(pl[3]+" "+pl[2])}`;
-  const mk=/^mkdir -p "\$\(dirname '(.+)'\)" && : > '\1'$/.exec(cmd);if(mk)return`<em>create</em> ${esc(mk[1])}`;
+  const mk=/^mkdir -p "\$\(dirname '(.+)'\)" && : > '\1'$/.exec(cmd);if(mk)return mk[1]===".irida/t"?`<em>mark</em> the start time, so new files can be told apart`:`<em>create</em> ${esc(mk[1])}`;
   const dl=/^base64 < '(.+)'$/.exec(cmd);if(dl)return`<em>download</em> ${esc(dl[1])}`;
   if(/^find \. -type f -newer \.irida\/t /.test(cmd))return`<em>collect</em> the files the code wrote, sent back in the output`;
   const sz=/^\[ -f '(.+)' \] && wc -c < '\1'$/.exec(cmd);if(sz)return`<em>check</em> ${esc(sz[1])}`;
@@ -237,10 +239,10 @@ async function openReceipt(id){
   $("fields").innerHTML="";$("execs").innerHTML="";$("again").hidden=true;
   try{R=await get("/api/scan/receipt/"+id)}catch(e){$("r-lead").textContent="No closed session with that id on this node.";return}
   orig=JSON.parse(JSON.stringify(R));editing=false;setEdit(false);
-  $("r-lead").textContent=`${R.worker} sandbox, ${R.seconds}s, paid ${amt(R.paid)} USDG, closed ${ago(R.closed)}. ${R.execs.length} command${R.execs.length===1?"":"s"} ran in it.`;
+  $("r-lead").textContent=`${R.worker} sandbox, ${R.seconds}s, paid ${amt(R.paid)} USDG, closed ${ago(R.closed)}. ${(()=>{const h=R.execs.filter((x)=>helper(x.cmd)).length,u=R.execs.length-h;return`${u} command${u===1?"":"s"} ran in it`+(h?`, plus ${h} Playground helper step${h===1?"":"s"} (marked below)`:"")+"."})()}`;
   fields(R,false);
   $("again").hidden=!(R.execs.length&&R.output&&["python","node","shell"].includes(R.worker));$("againbtn").href="/play#rerun:"+id;
-  $("execs").innerHTML=R.execs.map((x)=>`<li><span class="c">${x.code===0?"exit 0":x.signal?esc(x.signal):"exit "+esc(x.code)}</span><span class="t">${describe(x.cmd)}</span></li>`).join("");
+  $("execs").innerHTML=R.execs.map((x)=>`<li><span class="c">${x.code===0?"exit 0":x.signal?esc(x.signal):"exit "+esc(x.code)}</span><span class="t">${describe(x.cmd)}${helper(x.cmd)?` <span class="helper">helper</span>`:""}</span></li>`).join("");
   const url=`${NODE}/v1/receipts/${id}`;$("cli").textContent=`npx irida verify ${url}`;$("rawlink").href=url;
   gate(R);anchor(R);
   render();

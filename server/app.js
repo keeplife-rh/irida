@@ -398,8 +398,15 @@ export function createApp({ ledger, runner, key, trial = null, rate = "0.0004", 
   server.headersTimeout = 15_000;
 
   return { server, recover, close, live, runTry, runCanary, manifest,
-    startCanary() { if (!canaryCfg || canaryTimer) return; const go = () => runCanary().catch(() => {}); canaryTimer = setInterval(go, canaryCfg.every * 1000); canaryTimer.unref?.(); setTimeout(go, 15_000).unref?.(); },
-    async shutdown() { clearInterval(canaryTimer); for (const id of [...live.keys()]) await close(id, "node_shutdown"); } };
+    // keeps the schedule across restarts: the next check comes `every` seconds after the last recorded one, not at boot
+    startCanary() {
+      if (!canaryCfg || canaryTimer) return;
+      const go = () => runCanary().catch(() => {}), every = canaryCfg.every * 1000;
+      const last = ledger.canaries(1)[0], since = last ? Date.now() - Number(last.at) : Infinity;
+      const first = Math.max(15_000, Math.min(every, every - since));
+      canaryTimer = setTimeout(() => { go(); canaryTimer = setInterval(go, every); canaryTimer.unref?.(); }, first); canaryTimer.unref?.();
+    },
+    async shutdown() { clearTimeout(canaryTimer); clearInterval(canaryTimer); for (const id of [...live.keys()]) await close(id, "node_shutdown"); } };
 }
 
 const STREAMED = Symbol("streamed");
