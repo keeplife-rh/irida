@@ -179,6 +179,9 @@ div.word { display: flex; }
 @media (prefers-reduced-motion: reduce) { .beam i, .track-line b, .phase i { animation: none !important; } }
 
 /* ---------- footer ---------- */
+.nav-x { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px; color: var(--titanium); transition: color .2s, background .2s; }
+.nav-x:hover { color: #fff; background: rgba(255,255,255,.06); }
+.nav-x:focus-visible { outline: 2px solid rgba(159,216,247,.7); outline-offset: 2px; }
 .site-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   padding: 28px calc(var(--fm) + 32px) calc(var(--fm) + 28px); border-top: 1px solid rgba(255,255,255,.06); background: var(--surface); }
 

@@ -56,6 +56,6 @@ npx irida prove
 
 Checks the node end to end with no key and no wallet. It runs a probe in a real sandbox through `POST /v1/try` and judges it from the signed receipt: signature, output hash, per-second billing, the gate refusing an unlisted host and the cloud metadata address (both in the signed gate log), the allowlisted host reached, and no network outside the gate. Then it compares the public copy of the receipt, reads the node's own half-hourly self-check (`/v1/canary`), checks the signed manifest (`/v1/manifest`) and walks one anchored receipt down to the chain.
 
-Docs: https://irida.run/docs · Playground: https://irida.run/play · Scan: https://irida.run/scan
+Docs: https://irida.run/docs · Playground: https://irida.run/play · Scan: https://irida.run/scan · X: https://x.com/irida_rh
 
-MIT. See LICENSE.
+MIT. Based on the MIT-licensed Chronark engine.

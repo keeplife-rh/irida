@@ -6,6 +6,9 @@ export const LINKS = [
   { label: "Docs", href: "/docs" },
 ];
 
+// where Irida lives outside this site
+export const SOCIAL = { x: "https://x.com/irida_rh", npm: "https://www.npmjs.com/package/irida" };
+
 export const NAV_CTA = { label: "Start a run", href: "/play" };
 
 // two-line dual-tone headline; `tone: "dim"` words are drawn in titanium grey
