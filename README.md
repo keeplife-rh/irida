@@ -5,7 +5,7 @@ Sandboxes for agents, with a gate. Code runs in a sealed Irida sandbox, billed p
 - **Allowlist.** HTTPS only to the hosts you name. Names that resolve to private or local addresses are refused. Everything else gets a 403, and the refusal is logged.
 - **Broker.** API keys stay on your machine and are added at the gate, outside the sandbox. Code calls `$IRIDA_GATE/<name>/<path>`. The key is never in the sandbox's environment, files, output or receipt.
 - **Receipt.** When a session closes, the node signs one ed25519 receipt with the commands, seconds, money, an output hash and the gate log: host, method, path, status and bytes for every request.
-- **Anchor.** Every hour, receipts are sealed into a merkle batch. Each batch head chains to the one before it and is posted to Robinhood Chain.
+- **Anchor.** Every hour, receipts are sealed into a merkle batch. Each batch head chains to the one before it and is posted to Robinhood Chain. The public node posts to [IridaAnchor `0xD2Ef95358f1a38b0ef4a30465B5FC265E5bab514`](https://explorer.mainnet.chain.robinhood.com/address/0xD2Ef95358f1a38b0ef4a30465B5FC265E5bab514) (chain 4663), which refuses any head that does not chain from the last one.
 
 ```sh
 npx irida run --cloud --allow pypi.org,files.pythonhosted.org -- pip download requests
