@@ -7,7 +7,7 @@ export const LINKS = [
 ];
 
 // where Irida lives outside this site
-export const SOCIAL = { x: "https://x.com/irida_rh", npm: "https://www.npmjs.com/package/irida" };
+export const SOCIAL = { github: "https://github.com/keeplife-rh/irida", x: "https://x.com/irida_rh", npm: "https://www.npmjs.com/package/irida" };
 
 export const NAV_CTA = { label: "Start a run", href: "/play" };
 

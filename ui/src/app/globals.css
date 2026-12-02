@@ -179,9 +179,39 @@ div.word { display: flex; }
 @media (prefers-reduced-motion: reduce) { .beam i, .track-line b, .phase i { animation: none !important; } }
 
 /* ---------- footer ---------- */
-.nav-x { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px; color: var(--titanium); transition: color .2s, background .2s; }
-.nav-x:hover { color: #fff; background: rgba(255,255,255,.06); }
-.nav-x:focus-visible { outline: 2px solid rgba(159,216,247,.7); outline-offset: 2px; }
+/* Irida elsewhere: three glass lenses. The rim is the opening's spectrum as a hairline; on hover it lights and turns,
+   and the glyph splits into ice and ember, the way the mark comes into focus in the intro. */
+@property --lens-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.lenses { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lens-link { position: relative; display: inline-flex; align-items: center; gap: 10px; color: var(--titanium); text-decoration: none; border-radius: 9999px; outline: none; }
+.lens { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.09), rgba(255,255,255,.015) 55%, rgba(0,0,0,.2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -6px 12px rgba(0,0,0,.35);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.lens-rim { position: absolute; inset: 0; border-radius: inherit; padding: 1px; opacity: .32;
+  background: conic-gradient(from var(--lens-a), rgba(111,195,255,.95), rgba(185,176,239,.7), rgba(255,154,82,.9), rgba(244,244,246,.25), rgba(111,195,255,.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity .35s; }
+.lens-ico { position: relative; width: 15px; height: 15px; transition: color .3s, filter .35s cubic-bezier(.2,.8,.2,1); }
+.lens-link[data-k="npm"] .lens-ico { width: 14px; height: 14px; }
+.lens-link:hover .lens, .lens-link:focus-visible .lens { transform: translateY(-1px); }
+.lens-link:hover .lens-rim, .lens-link:focus-visible .lens-rim { opacity: 1; animation: lens-turn 3.2s linear infinite; }
+.lens-link:hover .lens-ico, .lens-link:focus-visible .lens-ico { color: #fff; filter: drop-shadow(-1.4px 0 0 rgba(111,195,255,.85)) drop-shadow(1.4px 0 0 rgba(255,154,82,.8)); }
+.lens-link:focus-visible .lens { box-shadow: 0 0 0 2px rgba(159,216,247,.6), inset 0 1px 0 rgba(255,255,255,.12); }
+@keyframes lens-turn { to { --lens-a: 360deg; } }
+/* nav: what each lens opens, said under it */
+.lens-tip { position: absolute; top: calc(100% + 12px); left: 50%; translate: -50% 4px; white-space: nowrap; pointer-events: none; opacity: 0;
+  padding: 6px 10px; border-radius: 8px; font: 400 11px/1 var(--font-mono), ui-monospace, monospace; letter-spacing: .02em; color: #e9e9ee;
+  background: rgba(10,10,14,.88); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  transition: opacity .2s, translate .3s cubic-bezier(.2,.8,.2,1); }
+.lens-link:hover .lens-tip, .lens-link:focus-visible .lens-tip { opacity: 1; translate: -50% 0; }
+/* footer: lens and plain label */
+.lenses-foot { gap: 18px; }
+.lens-label { font-size: 13px; transition: color .3s; }
+.lens-link:hover .lens-label, .lens-link:focus-visible .lens-label { color: #fff; }
+@media (max-width: 639px) { .lenses-nav { gap: 2px; } .lenses-nav .lens { width: 30px; height: 30px; } .lenses-nav .lens-ico { width: 13px; height: 13px; } }
+@media (hover: none) { .lens-tip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lens-link:hover .lens-rim, .lens-link:focus-visible .lens-rim { animation: none; } .lens, .lens-ico, .lens-tip { transition: none; } }
 .site-foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
   padding: 28px calc(var(--fm) + 32px) calc(var(--fm) + 28px); border-top: 1px solid rgba(255,255,255,.06); background: var(--surface); }
 

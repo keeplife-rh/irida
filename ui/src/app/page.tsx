@@ -11,7 +11,8 @@ import LiquidChromaticBackground from "@/components/site/LiquidChromaticBackgrou
 import BentoSection from "@/components/site/BentoSection";
 import ScrollRail from "@/components/site/ScrollRail";
 import Intro from "@/components/site/Intro";
-import { FOOTER, LINKS, SOCIAL } from "@/data/content";
+import { FOOTER, LINKS } from "@/data/content";
+import Social from "@/components/site/Social";
 import { scroll } from "@/lib/scroll";
 
 const HeroPrism3D = dynamic(() => import("@/components/site/HeroPrism3D"), { ssr: false });
@@ -98,7 +99,8 @@ export default function Page() {
       </main>
       <footer className="site-foot">
         <a href="/" className="flex items-center gap-2 text-white" aria-label="Irida home"><Mark className="h-[22px] w-[22px]" /><span className="text-[14px] font-medium tracking-[-0.02em]">Irida</span></a>
-        <nav className="flex gap-5" aria-label="Footer">{LINKS.map((l) => <a key={l.href} href={l.href} className="nav-link">{l.label}</a>)}<a href={SOCIAL.npm} target="_blank" rel="noopener" className="nav-link">npm</a><a href={SOCIAL.x} target="_blank" rel="noopener" className="nav-link">X</a></nav>
+        <nav className="flex gap-5" aria-label="Footer">{LINKS.map((l) => <a key={l.href} href={l.href} className="nav-link">{l.label}</a>)}</nav>
+        <Social variant="foot" />
         <div className="text-[12px] text-[var(--titanium)]">{FOOTER.note} · {FOOTER.copy}</div>
       </footer>
     </>
