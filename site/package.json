@@ -1,0 +1,8 @@
+{
+  "name": "irida-site",
+  "private": true,
+  "type": "module",
+  "description": "irida.run: the landing page, the playground, Scan and funding",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" }
+}

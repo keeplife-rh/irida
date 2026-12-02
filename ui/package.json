@@ -1,0 +1,25 @@
+{
+  "name": "irida-ui",
+  "private": true,
+  "scripts": { "dev": "next dev -p 3672", "build": "next build" },
+  "dependencies": {
+    "@react-three/drei": "10.6.1",
+    "@react-three/fiber": "9.3.0",
+    "@types/three": "0.178.1",
+    "gsap": "3.13.0",
+    "lenis": "1.3.8",
+    "motion": "12.23.12",
+    "next": "15.5.4",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "three": "0.178.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/node": "22.18.0",
+    "@types/react": "19.1.12",
+    "postcss": "8.5.6",
+    "tailwindcss": "4.1.13",
+    "typescript": "5.9.2"
+  }
+}

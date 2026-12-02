@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Irida Docs</title>
+<meta name="description" content="How to run code in a Irida sandbox, open the gate to the hosts you need, use API keys through the broker, and check receipts and anchors.">
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030305;--ink:#F5F6F8;--ink-2:rgba(255,255,255,.74);--muted:rgba(255,255,255,.5);--rule:rgba(255,255,255,.09);
+  --ice:#7DD3FC;--cobalt:#1D4ED8;--amber:#FB923C;--pass:#7DD3FC;--deny:#F87171;--key:#FDBA74;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--fm:clamp(8px,1.2vw,16px)}
+*{box-sizing:border-box}html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.75 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+a{color:var(--ink)}
+.bezel{position:fixed;inset:var(--fm);border-radius:28px;pointer-events:none;z-index:60;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 100vmax #020203,inset 0 1px 0 rgba(255,255,255,.12)}
+.liquid-bg{position:fixed;inset:var(--fm);z-index:0;border-radius:28px;overflow:hidden;pointer-events:none;background:#030305}
+.liquid-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* reading surface: liquid only at the far edges, the text column sits on still obsidian */
+.liquid-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,3,5,.1),rgba(3,3,5,.8) 16%,rgba(3,3,5,.9) 50%,rgba(3,3,5,.8) 84%,rgba(3,3,5,.1))}
+@media (max-width:640px){.bezel,.liquid-bg{border-radius:20px}.liquid-veil{background:rgba(3,3,5,.85)}}
+.top{position:sticky;top:0;z-index:20;padding:calc(var(--fm) + 14px) calc(var(--fm) + 14px) 0}
+.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border-radius:9999px;position:relative;
+  background:rgba(16,16,20,.7);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:inset 0 1px 1px rgba(255,255,255,.16)}
+.top .in::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font:500 15px var(--sans);letter-spacing:-.02em}
+.top nav{display:flex;align-items:center;gap:22px;font-size:13px}.top nav a{text-decoration:none;color:var(--muted);transition:color .2s}.top nav a:hover{color:#fff}
+.top nav a[aria-current]{color:#fff;padding:7px 14px;border-radius:9999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 calc(var(--fm) + 28px);display:grid;grid-template-columns:200px minmax(0,1fr);gap:64px}
+aside{position:sticky;top:96px;align-self:start;padding:48px 0;font-size:13.5px;max-height:calc(100vh - 110px);overflow:auto}
+aside a{display:block;text-decoration:none;color:var(--muted);padding:5px 0 5px 14px;border-left:1px solid var(--rule);transition:color .2s,border-color .2s}
+aside a:hover{color:#fff}aside a.on{color:#fff;border-left-color:var(--ice)}
+aside b{display:block;font:500 10.5px var(--mono);letter-spacing:.14em;color:rgba(255,255,255,.38);margin:22px 0 8px}aside b:first-child{margin-top:0}
+main{padding:52px 0 120px;min-width:0;max-width:760px}
+h1{font:500 clamp(40px,5vw,60px)/1.05 var(--sans);letter-spacing:-.035em;margin:0 0 20px;
+  background:linear-gradient(100deg,#fff 30%,#BFDBFE 62%,#C4B5FD 80%,#FDBA74);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+h2{font:500 28px/1.2 var(--sans);letter-spacing:-.025em;margin:80px 0 14px;padding-top:28px;border-top:1px solid var(--rule)}
+h3{font:600 15px var(--sans);margin:32px 0 8px;color:#fff}
+p,li{color:var(--ink-2)}
+code{font:.84em var(--mono);color:#E0F2FE;background:rgba(125,211,252,.07);border:1px solid rgba(125,211,252,.16);border-radius:6px;padding:1px 6px}
+pre{position:relative;background:rgba(12,12,16,.78);color:#E5E7EB;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 20px;overflow-x:auto;font:13px/1.75 var(--mono);margin:16px 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -24px rgba(0,0,0,.8)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}pre .c{color:rgba(255,255,255,.38)}pre .g{color:var(--ice)}pre .r{color:var(--deny)}pre .k{color:var(--key)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}th,td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}td{color:var(--ink-2)}
+td code{white-space:nowrap}
+.note{border:1px solid rgba(251,146,60,.22);background:linear-gradient(90deg,rgba(251,146,60,.08),rgba(251,146,60,.02));border-radius:14px;padding:14px 18px;margin:20px 0;font-size:14.5px;color:var(--ink-2)}
+.lead{font-size:18px;line-height:1.7;color:rgba(255,255,255,.8)}
+::selection{background:rgba(125,211,252,.3)}
+@media (max-width:860px){.page{grid-template-columns:minmax(0,1fr);gap:0;padding:0 calc(var(--fm) + 16px)}aside{display:none}.top nav a.hide{display:none}h2{margin-top:56px}}
+@media (max-width:520px){.top nav{gap:14px}}
+/* full bleed: no frame around the page */
+.bezel{display:none!important}.liquid-bg{inset:0!important;border-radius:0!important}
+</style>
+</head>
+<body>
+<div class="bezel" aria-hidden="true"></div>
+<div class="liquid-bg" aria-hidden="true"><canvas class="liquid-canvas"></canvas><i class="liquid-veil"></i></div>
+<div class="top"><div class="in">
+  <a class="brand" href="/"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="24" height="24" alt="" style="display:block">Irida</a>
+  <nav><a href="/docs" aria-current="page">Docs</a><a href="/play">Play</a><a href="/scan">Scan</a><a class="hide" href="https://www.npmjs.com/package/irida">npm</a></nav>
+</div></div>
+<div class="page">
+<aside>
+  <b>START</b><a href="#start">First run</a><a href="#account">Account and money</a>
+  <b>THE GATE</b><a href="#gate">Opening the gate</a><a href="#broker">Keys through the broker</a><a href="#limits">Rules and limits</a>
+  <b>PROOF</b><a href="#receipt">The receipt</a><a href="#anchor">Anchors</a><a href="#verify">Verifying</a><a href="#prove">Proving a node</a>
+  <b>BUILD</b><a href="#mcp">MCP for agents</a><a href="#sdk">SDK</a><a href="#api">HTTP API</a>
+</aside>
+<main>
+<h1>Irida docs</h1>
+<p class="lead">Irida runs code in a sealed sandbox, billed per second, with one way out: a gate that opens only to the hosts you name and adds your API keys outside the sandbox. Every request that tries to leave ends up in a signed receipt.</p>
+
+<h2 id="start">First run</h2>
+<p>Node 18.17 or newer. No signup: the CLI makes an ed25519 key on first use, and that key is your account. A new account gets 0.02 USDG of cloud time on its first request, once.</p>
+<pre><code><span class="c">$</span> npx irida run --cloud -- echo hello
+<span class="g">✓ session opened</span>   0x8c41…a20e  https://api.irida.run
+  rate 0.0004 USDG/s · budget 0.24 USDG · worker shell (sh) · node 0x4a5b…4be5
+  gate closed · no network
+hello
+<span class="g">✓ receipt signed</span>   ~/.irida/receipts/0x8c41….json
+<span class="g">✓ settled</span> 0.0004 · refund 0.2396 (ledger)</code></pre>
+<p>Install it if you use it often: <code>npm i -g irida</code>, then the command is <code>irida</code>. Without <code>--cloud</code> the command runs on your own machine and is metered and signed locally, with no money moving.</p>
+<table>
+<tr><th>FLAG</th><th>WHAT IT DOES</th></tr>
+<tr><td><code>--worker</code></td><td><code>shell</code>, <code>python</code> (3.12 with numpy and matplotlib) or <code>node</code> (24)</td></tr>
+<tr><td><code>--budget</code></td><td>Most USDG the session may hold. It stops when the budget runs out; the rest is refunded.</td></tr>
+<tr><td><code>--allow</code></td><td>Hosts the gate opens to, comma separated</td></tr>
+<tr><td><code>--secret</code></td><td>Names of stored keys the code may use through the broker</td></tr>
+<tr><td><code>--quiet</code></td><td>Hide the live gate lines</td></tr>
+</table>
+
+<h2 id="account">Account and money</h2>
+<p><code>irida account --cloud</code> prints your account id, balance, trial and recent sessions. Sessions hold their budget when they open and pay for the seconds used when they close, per started second at 0.0004 USDG. Fund an account by depositing USDG to the vault on Robinhood Chain from the <a href="/fund">fund page</a> with your account id.</p>
+
+<h2 id="gate">Opening the gate</h2>
+<p>A sandbox has no network device. Pass <code>--allow</code> and the node starts a gate for the session; inside the sandbox, <code>HTTP_PROXY</code> and <code>HTTPS_PROXY</code> point at it, so curl, pip, npm, Python's urllib and requests, and Node's fetch all go through it without changes.</p>
+<pre><code><span class="c">$</span> irida run --cloud --worker python --allow pypi.org,files.pythonhosted.org \
+    -- pip install --target . requests
+<span class="g">⇄ gate https pypi.org tunnel open</span>
+<span class="g">⇄ gate https files.pythonhosted.org tunnel open</span>
+Successfully installed …
+<span class="g">✓ gate on receipt</span>  2 requests · 0 refused · 3.1 KB up · 612.4 KB down</code></pre>
+<p>Use <code>*.example.com</code> for every subdomain of example.com (not example.com itself). Anything not on the list gets a <code>403</code> from the gate, which is logged:</p>
+<pre><code><span class="c">$</span> irida run --cloud --allow pypi.org -- curl -s https://collect.example
+<span class="r">⊘ gate refused collect.example (not allowed)</span></code></pre>
+
+<h2 id="broker">Keys through the broker</h2>
+<p>Store a key once. It stays in <code>~/.irida/secrets.json</code> (mode 600) on your machine, pinned to one https origin:</p>
+<pre><code><span class="c">$</span> echo "$OPENAI_API_KEY" | irida secret add openai https://api.openai.com
+<span class="g">✓ openai stored</span> · goes only to https://api.openai.com as authorization
+<span class="c">$</span> irida secret ls</code></pre>
+<p>A bare token for the <code>authorization</code> header is sent as <code>Bearer &lt;token&gt;</code>. For other APIs pick the header, for example <code>--header x-api-key</code> for Anthropic.</p>
+<p>Run with <code>--secret openai</code>. Inside the sandbox, call <code>$IRIDA_GATE/openai/&lt;path&gt;</code>. The gate drops any authorization the code sends, adds the stored header and forwards the request to the pinned origin:</p>
+<pre><code><span class="c"># ask.py</span>
+import os, requests
+r = requests.post(os.environ["IRIDA_GATE"] + "/openai/v1/responses",
+                  json={"model": "gpt-5", "input": "Say hi"})
+print(r.json()["output_text"])
+
+<span class="c">$</span> irida run --cloud --worker python --secret openai -- python ask.py
+<span class="k">⇄ gate POST openai/v1/responses → 200</span>  1.2 KB up · 2.4 KB down · key added at the gate</code></pre>
+<div class="note">The key is never in the sandbox's environment, files or output. The node holds it in memory for the session only, and the receipt records the key's name, its origin, its rules and a fingerprint keyed with a salt only the node holds, never the key.</div>
+<h3>Say what a key may do</h3>
+<p>An agent that reads a poisoned page can still ask the gate to use your key. Give each key the calls it is for, and a ceiling per session. The gate checks both before the key is added:</p>
+<pre><code><span class="c">$</span> echo "$GITHUB_TOKEN" | irida secret add github https://api.github.com --only "GET /repos/*/*,GET /repos/*/*/issues" --max 50
+<span class="g">✓ github stored</span> · goes only to https://api.github.com as authorization · only GET /repos/*/*, GET /repos/*/*/issues · up to 50 requests per session
+
+<span class="c">$</span> curl -X DELETE $IRIDA_GATE/github/repos/you/app
+irida gate: key "github" may not be used for DELETE /repos/you/app (allowed: GET /repos/*/*, GET /repos/*/*/issues)</code></pre>
+<p>A rule is a method (or <code>*</code>) and a path. <code>*</code> matches one path segment, <code>**</code> any number of them. Encoded slashes in broker paths are refused, so a path means the same thing to the gate and to the API.</p>
+<h3>Replies are checked for the key</h3>
+<p>Some APIs echo request headers back. The gate asks the origin for uncompressed replies and replaces the key, and the bare token inside it, with <code>[irida:redacted]</code> in every header and body that comes back, even when it is split across chunks. The receipt line for that request carries <code>"scrubbed": true</code>.</p>
+<h3>Take access back mid-run</h3>
+<p>The owner can remove hosts or keys from a running session. Open tunnels to a removed host are cut at once and the change is logged in the receipt:</p>
+<pre><code>await s.revoke({ hosts: ["api.github.com"], secrets: ["openai"] });</code></pre>
+
+<h2 id="limits">Rules and limits</h2>
+<table>
+<tr><th>RULE</th><th>VALUE</th></tr>
+<tr><td>Ports</td><td>HTTPS on 443 through the tunnel; plain http on 80 to listed hosts</td></tr>
+<tr><td>Names</td><td>Host names only. Connecting by IP address is refused.</td></tr>
+<tr><td>Addresses</td><td>Names that resolve to private, loopback, link-local, carrier-grade NAT or metadata addresses are refused</td></tr>
+<tr><td>Hosts per session</td><td>32 allowlist entries, 8 keys</td></tr>
+<tr><td>Traffic per session</td><td>500 requests, 64 MB both ways</td></tr>
+<tr><td>Raw sockets</td><td>No route: the sandbox has only its own loopback</td></tr>
+<tr><td>Key rules</td><td>Up to 32 method and path rules per key, and an optional request ceiling per session</td></tr>
+<tr><td>Processes</td><td>A per-session process cap inside the sandbox; a fork flood stops there</td></tr>
+</table>
+<div class="note">HTTPS through the tunnel is end to end between your code and the host, so the gate sees the host name and byte counts, not the content. Allow the hosts you would hand the session's data to, and send keys through the broker, where every call is checked against its rules.</div>
+
+<h2 id="receipt">The receipt</h2>
+<p>When a session closes the node signs one receipt (ed25519 over canonical JSON) with the commands and exit codes, seconds, money, a sha256 of all output, and the gate:</p>
+<pre><code>"net": {
+  "allow": ["api.github.com"],
+  "secrets": [{ "name": "openai", "origin": "https://api.openai.com", "header": "authorization", "rules": ["POST /v1/responses"], "key": "hmac:3f9a0c1e77b2d415" }],
+  "requests": 2, "denied": 1, "up": 1612, "down": 14720,
+  "log": [
+    { "t": 391, "k": "deny", "host": "collect.example", "port": 443, "why": "not allowed" },
+    { "t": 560, "k": "tls", "host": "api.github.com", "port": 443, "up": 429, "down": 4196, "ms": 164 },
+    { "t": 905, "k": "broker", "secret": "openai", "host": "api.openai.com", "method": "POST",
+      "path": "/v1/responses", "status": 200, "up": 1183, "down": 10524, "body": "sha256:9be1…" }
+  ]
+}</code></pre>
+<p><code>t</code> is milliseconds since the session opened. <code>tls</code> lines are tunnels: the gate sees the host and byte counts, not the content. <code>broker</code> lines carry the method, path, status and a sha256 of the response body. A session without a gate has <code>"net": null</code>.</p>
+
+<h2 id="anchor">Anchors</h2>
+<p>A signature proves which node wrote a receipt. An anchor proves it has not been changed or back-dated since. Every hour the node seals the receipts closed since the last batch:</p>
+<ol>
+<li>Each receipt's leaf is <code>sha256(0x00 ‖ canonical JSON)</code>, signature included.</li>
+<li>The leaves form a merkle tree whose inner nodes are <code>sha256(0x01 ‖ left ‖ right)</code>, so a leaf can never stand in for an inner node. An odd node at the end of a level moves up unchanged.</li>
+<li>The batch head is <code>sha256(previous head ‖ root)</code>, so every batch commits to all the batches before it.</li>
+<li>The node posts the head to the IridaAnchor contract on Robinhood Chain as soon as the batch is sealed, and retries until it lands. The contract accepts batches in order only, and recomputes the chaining itself: a head that is not <code>sha256(last head ‖ root)</code> is refused.</li>
+</ol>
+<p>Each receipt names the contract and chain it will be anchored to (<code>"anchor": { "chain": 4663, "contract": "0x…" }</code>), inside the signed body.</p>
+<p>Proof for any receipt: <code>GET /v1/receipts/&lt;session&gt;/proof</code> returns the leaf, its path, the root, the previous head, the head and the chain transaction.</p>
+
+<h2 id="verify">Verifying</h2>
+<pre><code><span class="c">$</span> irida verify 0x5c810677d479…253e3 --log
+<span class="g">✓ valid</span> · session 0x5c81…53e3 · 1s · paid 0.000400 USDG · signed by node 0x4a5b…4be5
+<span class="g">✓ gate</span> · 1 requests · 2 refused · allow api.github.com
+      391ms  deny   collect.example not allowed
+      560ms  tls    api.github.com  429/4196
+<span class="g">✓ in batch #1 of 2</span> · merkle path checked · head a9b4…1178
+<span class="g">✓ on chain</span> · read from rpc.mainnet.chain.robinhood.com: contract 0x3e1d…90aa holds this head in block 128402117 · tx 0x91c2…7e0a</code></pre>
+<p>It accepts a receipt file, a session id or a receipt URL. The last line comes from the chain, not from the node: verify fetches the transaction from an RPC and checks that the contract named in the receipt emitted this batch's head. Use <code>--rpc &lt;url&gt;</code> to pick the RPC. A receipt that should have been sealed more than two batch periods ago but is in no batch fails verification. <code>--offline</code> checks the signature only. <a href="/scan">Irida Scan</a> does the same checks in the browser, including the merkle path and the chain read.</p>
+
+<h2 id="prove">Proving a node</h2>
+<p>Verifying checks one receipt. <code>irida prove</code> checks the whole node, from your machine, with no key and no wallet:</p>
+<pre><code><span class="c">$</span> npx irida prove</code></pre>
+<ol>
+<li><b>Who it is.</b> The node answers, and its manifest (site, docs, repo, package, X account, anchor contract) is signed by the same key that signs receipts.</li>
+<li><b>A real run.</b> It sends a probe through <code>POST /v1/try</code>. Inside a real sandbox the probe opens a raw socket to 1.1.1.1, asks the gate for example.com and for the cloud metadata address 169.254.169.254, and fetches one allowlisted host.</li>
+<li><b>Judged by the receipt.</b> The signature, that the output you received hashes to the output that was signed, that the bill is seconds times rate with the rest refunded, that both refusals and the allowed request are in the signed gate log, and that the raw socket failed.</li>
+<li><b>The public copy.</b> The same receipt is served at <code>/v1/receipts/&lt;session&gt;</code>, byte for byte.</li>
+<li><b>Its own record.</b> The node runs the same probe on itself every 30 minutes and publishes every result at <code>/v1/canary</code>; prove checks the latest is recent and passing.</li>
+<li><b>On chain.</b> One anchored receipt from the feed is walked from its merkle leaf to the batch head, and the head is read from a chain RPC, not from the node.</li>
+</ol>
+<p>Agents can do the same with the <code>irida_prove</code> MCP tool. <a href="/scan">Irida Scan</a> shows the latest self-check and the public feed.</p>
+
+<h2 id="mcp">MCP for agents</h2>
+<pre><code><span class="c">$</span> claude mcp add irida -- npx -y irida mcp --allow pypi.org,files.pythonhosted.org,api.github.com</code></pre>
+<p><code>--allow</code> on the server is the ceiling: an agent may open the gate to those hosts, or fewer, never others. Without it the ceiling is the package registries (PyPI, npm) and GitHub. Keys the agent may use are the ones stored on the machine; the agent passes names, never values. <code>--max-budget</code> caps what one tool call may hold (default 0.10 USDG).</p>
+<table>
+<tr><th>TOOL</th><th>USE</th></tr>
+<tr><td><code>irida_run</code></td><td>One job: code or command, input files, output files, <code>net: { allow, secrets }</code>, receipt</td></tr>
+<tr><td><code>irida_session_open</code></td><td>A sandbox that stays up across calls, gate set when it opens</td></tr>
+<tr><td><code>irida_exec</code></td><td>Run in an open session; /work persists</td></tr>
+<tr><td><code>irida_session_close</code></td><td>Pay, refund, return the verified receipt</td></tr>
+<tr><td><code>irida_account</code></td><td>Balance, permitted hosts, stored key names</td></tr>
+<tr><td><code>irida_quote</code>, <code>irida_verify</code>, <code>irida_receipts</code></td><td>Price, check and list receipts</td></tr>
+<tr><td><code>irida_prove</code></td><td>Check the node end to end before trusting it with keys or funds</td></tr>
+</table>
+
+<h2 id="sdk">SDK</h2>
+<pre><code>import { cloud } from "irida";
+
+const node = cloud("https://api.irida.run");
+const s = await node.open({ worker: "python", budget: "0.05",
+  net: { allow: ["api.github.com"] } });
+const out = await s.exec("python3 -c \"import urllib.request as u; print(u.urlopen('https://api.github.com/zen').read())\"",
+  { onGate: (e) => console.log("gate", e.k, e.host) });
+const receipt = await s.stop();   <span class="c">// verified before it is returned</span>
+console.log(receipt.net.log);</code></pre>
+
+<h2 id="api">HTTP API</h2>
+<p>Requests that touch an account are signed with its ed25519 key (headers <code>x-irida-key</code>, <code>x-irida-ts</code>, <code>x-irida-nonce</code>, <code>x-irida-sig</code> over method, path, time, nonce and the body's sha256). The CLI and SDK do this for you.</p>
+<table>
+<tr><th>ROUTE</th><th>WHAT</th></tr>
+<tr><td><code>GET /v1/node</code></td><td>Rate, workers, gate support and limits, anchor settings</td></tr>
+<tr><td><code>POST /v1/sessions</code></td><td><code>{ worker, budget, net?: { allow: [], secrets: [{ name, origin, header, value, rules?, max? }] } }</code></td></tr>
+<tr><td><code>POST /v1/sessions/:id/exec</code></td><td><code>{ cmd }</code>; NDJSON stream of <code>stdout</code>, <code>stderr</code>, <code>gate</code> and <code>exit</code> lines</td></tr>
+<tr><td><code>POST /v1/sessions/:id/net</code></td><td><code>{ revoke: { hosts: [], secrets: [] } }</code>; narrows the gate of a running session</td></tr>
+<tr><td><code>POST /v1/sessions/:id/stop</code></td><td>Close, settle, return the receipt</td></tr>
+<tr><td><code>GET /v1/receipts/:id</code></td><td>A closed session's receipt (public)</td></tr>
+<tr><td><code>GET /v1/receipts/:id/proof</code></td><td>Its merkle proof and anchor (public)</td></tr>
+<tr><td><code>GET /v1/anchors</code></td><td>Sealed batches, newest first (public)</td></tr>
+<tr><td><code>GET /v1/stats</code></td><td>Totals and recent sessions (public)</td></tr>
+<tr><td><code>POST /v1/try</code></td><td><code>{ worker, cmd }</code>; a short run with no key, behind the gate with the node's demo allowlist, paid by the node; returns stdout, stderr and the signed receipt (public, rate limited)</td></tr>
+<tr><td><code>GET /v1/feed</code></td><td>Recent closed sessions: kind, seconds, paid, gate tallies, batch and anchor tx; accounts are never shown (public)</td></tr>
+<tr><td><code>GET /v1/canary</code></td><td>The node's self-checks: last result, streak and history (public)</td></tr>
+<tr><td><code>GET /v1/manifest</code></td><td>Who runs the node, signed by the node key (public)</td></tr>
+</table>
+</main>
+</div>
+<script src="/liquid.js" defer></script>
+<script>
+// highlight the section you are reading in the sidebar
+(()=>{const links=[...document.querySelectorAll("aside a")],map=new Map(links.map(a=>[a.getAttribute("href").slice(1),a]));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove("on"));map.get(e.target.id)?.classList.add("on")}})},{rootMargin:"-20% 0px -70% 0px"});
+map.forEach((_,id)=>{const el=document.getElementById(id);el&&io.observe(el)})})();
+</script>
+</body>
+</html>
