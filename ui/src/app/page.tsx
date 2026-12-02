@@ -13,6 +13,8 @@ import ScrollRail from "@/components/site/ScrollRail";
 import Intro from "@/components/site/Intro";
 import { FOOTER, LINKS } from "@/data/content";
 import Social from "@/components/site/Social";
+import GateReplay from "@/components/site/GateReplay";
+import { ProofSection, UsesSection, PricingSection } from "@/components/site/Sections";
 import { scroll } from "@/lib/scroll";
 
 const HeroPrism3D = dynamic(() => import("@/components/site/HeroPrism3D"), { ssr: false });
@@ -38,20 +40,23 @@ export default function Page() {
       const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: true,
         onUpdate: (s) => { scroll.hero = s.progress; } } });
       heroOut(tl, 0.3);
-      tl.set(".feat", { visibility: "visible" }, 0.5)
-        .fromTo(".feat [data-head]", { y: -18, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.05, duration: 0.18, ease: "power2.out" }, 0.56)
-        // the code card settles in, then its lines arrive one by one and the gate answers row by row
-        .fromTo(".feat .code-card", { x: -40, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.12, ease: "power3.out" }, 0.62)
-        .fromTo(".feat .code-mask > div", { x: -10, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.009, duration: 0.05, ease: "power2.out" }, 0.66)
-        .fromTo(".feat .code-out > div", { x: -8, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.025, duration: 0.05, ease: "power2.out" }, 0.78)
-        // the beam draws down the route and each station lights as the light reaches it
-        .fromTo(".feat .route-beam", { scaleY: 0 }, { scaleY: 1, duration: 0.26, ease: "none" }, 0.62)
-        .fromTo(".feat .station", { x: 28, opacity: 0, filter: "blur(8px)", "--lit": 0 }, { x: 0, opacity: 1, filter: "blur(0px)", "--lit": 1, stagger: 0.06, duration: 0.09, ease: "power3.out" }, 0.64)
-        .to({}, { duration: 0.1 }, 0.9);
-      // a ring of light leaves each station the moment the beam reaches it
-      document.querySelectorAll<HTMLElement>(".feat .station").forEach((el, i) => tl.call(() => {
+      tl.set(".feat", { visibility: "visible" }, 0.5).to({}, { duration: 0.5 }, 0.5);
+      // the features arrive as one played moment once the crystal is gone, never half-faded mid-scroll
+      const reveal = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } })
+        .fromTo(".feat [data-head]", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, duration: 0.7 }, 0)
+        .fromTo(".feat .code-card", { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8 }, 0.08)
+        .fromTo(".feat .code-mask > div", { x: -8, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.03, duration: 0.4 }, 0.2)
+        .fromTo(".feat .code-out > div", { x: -6, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.08, duration: 0.4 }, 0.55)
+        .fromTo(".feat .route-beam", { scaleY: 0 }, { scaleY: 1, duration: 1.1, ease: "power2.inOut" }, 0.1)
+        .fromTo(".feat .station", { x: 18, opacity: 0, "--lit": 0 }, { x: 0, opacity: 1, "--lit": 1, stagger: 0.16, duration: 0.7 }, 0.15);
+      document.querySelectorAll<HTMLElement>(".feat .station").forEach((el, i) => reveal.call(() => {
         el.classList.remove("burst"); void el.offsetWidth; el.classList.add("burst");
-      }, undefined, 0.64 + i * 0.06 + 0.08));
+      }, undefined, 0.3 + i * 0.16));
+      let shown = false;
+      tl.eventCallback("onUpdate", () => {
+        const want = tl.progress() >= 0.54;
+        if (want !== shown) { shown = want; if (want) reveal.timeScale(1).play(); else reveal.timeScale(2.2).reverse(); }
+      });
       // settle: stopping half way through the morph glides to the nearest side
       let idle = 0, lastY = scrollY, dir = 1;
       const settle = () => {
@@ -72,7 +77,7 @@ export default function Page() {
       tl.to({}, { duration: 0.7 }, 0.3);
       gsap.set(".feat", { visibility: "visible" });
       gsap.utils.toArray<HTMLElement>(".feat [data-head], .feat [data-card]").forEach((el) =>
-        gsap.from(el, { y: 28, opacity: 0, filter: "blur(6px)", duration: 0.8, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none reverse" } }));
+        gsap.from(el, { y: 20, opacity: 0, duration: 0.7, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 94%", toggleActions: "play none none none" } }));
     });
     return () => mm.revert();
   }, []);
@@ -84,6 +89,7 @@ export default function Page() {
       <div className="bezel" aria-hidden />
       <LiquidChromaticBackground />
       <HeroPrism3D />
+      <GateReplay />
       <ScrollRail />
       <main ref={track} className="track">
         <div className="hero-track">
@@ -97,6 +103,11 @@ export default function Page() {
         </div>
         <section id="how" className="feat" aria-label="How it works"><BentoSection /></section>
       </main>
+      <div className="after">
+        <ProofSection />
+        <UsesSection />
+        <PricingSection />
+      </div>
       <footer className="site-foot">
         <a href="/" className="flex items-center gap-2 text-white" aria-label="Irida home"><Mark className="h-[22px] w-[22px]" /><span className="text-[14px] font-medium tracking-[-0.02em]">Irida</span></a>
         <nav className="flex gap-5" aria-label="Footer">{LINKS.map((l) => <a key={l.href} href={l.href} className="nav-link">{l.label}</a>)}</nav>

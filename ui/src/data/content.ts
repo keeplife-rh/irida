@@ -11,7 +11,7 @@ export const SOCIAL = { github: "https://github.com/keeplife-rh/irida", x: "http
 
 export const NAV_CTA = { label: "Start a run", href: "/play" };
 
-// two-line dual-tone headline; `tone: "dim"` words are drawn in titanium grey
+// two-line headline; `tone: "dim"` words are set in grey italic
 export const HEADLINE: { text: string; tone?: "dim" }[][] = [
   [{ text: "Let" }, { text: "your" }, { text: "agent" }, { text: "out." }],
   [{ text: "Keep", tone: "dim" }, { text: "the", tone: "dim" }, { text: "keys", tone: "dim" }, { text: "in.", tone: "dim" }],
@@ -22,18 +22,14 @@ export const PILL = { href: "/play", label: "Watch a run in the playground" };
 
 export const SUB = "Every agent run gets its own sealed machine. It can reach only the hosts you list, and it uses your API keys without ever seeing them.";
 
-// the four guarantees, one line under the buttons
-export const PILLARS = ["Allowlist egress", "Key broker", "Signed receipts", "Anchored on Robinhood Chain"];
-
 export const CTAS = {
   secondary: { label: "Read the docs", href: "/docs" },
   primary: { label: "Start a free run", href: "/play" },
 };
 
-export const FEATURES_EYEBROW = "How it works";
 export const FEATURES_HEADING: { text: string; tone?: "dim" }[][] = [
   [{ text: "Your agent gets the web." }],
-  [{ text: "You keep", tone: "dim" }, { text: "the keys." }],
+  [{ text: "You keep the keys.", tone: "dim" }],
 ];
 
 // the real two-step flow from the README: store a key once, run with an allowlist
@@ -61,7 +57,7 @@ export const CARDS = {
 
 export const FOOTER = { note: "Anchored on Robinhood Chain", copy: "© 2026 Irida · MIT" };
 
-// The opening: the name, then one line that says what it does. The "lit" span carries the spectral colour.
+// The opening: the name, then one line that says what it does. The "lit" span carries the accent colour.
 export const INTRO: { line: { text: string; lit?: boolean }[]; caption: string } = {
   line: [{ text: "Your agent reaches " }, { text: "only what you name.", lit: true }],
   caption: "Sealed compute for agents",

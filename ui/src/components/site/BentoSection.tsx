@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CARDS, CODE_LINES, FEATURES_EYEBROW, FEATURES_HEADING } from "@/data/content";
+import { CARDS, CODE_LINES, FEATURES_HEADING } from "@/data/content";
 import { Mark } from "./Navbar";
 
 export type PipelineStatus = { label: string; live: boolean };
@@ -50,7 +50,7 @@ function highlight(line: string) {
   if (line.startsWith("#")) return <span className="text-white/30">{line}</span>;
   return line.split(/("[^"]*"|--[a-z]+|\$ )/g).map((part, k) =>
     part.startsWith("\"") ? <span key={k} className="text-[#FB923C]/85">{part}</span>
-      : part.startsWith("--") ? <span key={k} className="text-[#7DD3FC]/85">{part}</span>
+      : part.startsWith("--") ? <span key={k} className="text-white">{part}</span>
         : part === "$ " ? <span key={k} className="text-white/30">{part}</span>
           : <span key={k}>{part}</span>);
 }
@@ -65,11 +65,10 @@ export default function BentoSection({ telemetryLogs = CODE_LINES, pipelineStatu
   return (
     <div className="feat-inner">
       <header className="text-center">
-        <div className="feat-eyebrow" data-head>{FEATURES_EYEBROW}</div>
         <h2 className="feat-h2">
           {FEATURES_HEADING.map((line, li) => (
             <span key={li} className="block" data-head>
-              {line.map((w, wi) => <span key={wi} className={w.tone === "dim" ? "spectral" : "text-white"} style={{ "--gp": w.tone === "dim" ? "48%" : undefined } as React.CSSProperties}>{w.text}{wi < line.length - 1 ? " " : ""}</span>)}
+              {line.map((w, wi) => <span key={wi} className={w.tone === "dim" ? "dim" : "text-white"}>{w.text}{wi < line.length - 1 ? " " : ""}</span>)}
             </span>
           ))}
         </h2>
@@ -101,30 +100,30 @@ export default function BentoSection({ telemetryLogs = CODE_LINES, pipelineStatu
         <ol className="route" aria-label="What happens to one run">
           <i className="route-beam" aria-hidden><b /></i>
 
-          <li className="station" data-sheen data-card style={{ "--hue": "207,233,255", "--d": "0s" } as React.CSSProperties}>
+          <li className="station" data-sheen data-card style={{ "--d": "0s" } as React.CSSProperties}>
             <span className="st-node" aria-hidden />
-            <div className="st-head"><span className="st-n">01</span><h3>{CARDS.room.title}</h3><span className="st-k">boot</span></div>
+            <div className="st-head"><h3>{CARDS.room.title}</h3></div>
             <p>{CARDS.room.body}</p>
             <div className="st-trace" aria-hidden><span>boot</span><i /><span>run</span><i /><span className="gone">gone</span></div>
           </li>
 
-          <li className="station" data-sheen data-card style={{ "--hue": "125,211,252", "--d": ".9s" } as React.CSSProperties}>
+          <li className="station" data-sheen data-card style={{ "--d": ".9s" } as React.CSSProperties}>
             <span className="st-node" aria-hidden />
-            <div className="st-head"><span className="st-n">02</span><h3>{CARDS.keys.title}</h3><span className="st-k">the gate</span></div>
+            <div className="st-head"><h3>{CARDS.keys.title}</h3></div>
             <p>{CARDS.keys.body}</p>
             <div className="st-trace" aria-hidden><span>agent box</span><i /><span className="hot">{I.key}key added</span><i /><span>api.openai.com</span></div>
           </li>
 
-          <li className="station" data-sheen data-card style={{ "--hue": "167,139,250", "--d": "1.8s" } as React.CSSProperties}>
+          <li className="station" data-sheen data-card style={{ "--d": "1.8s" } as React.CSSProperties}>
             <span className="st-node" aria-hidden />
-            <div className="st-head"><span className="st-n">03</span><h3>{CARDS.hosts.title}</h3><span className="st-k">allowlist</span></div>
+            <div className="st-head"><h3>{CARDS.hosts.title}</h3></div>
             <p>{CARDS.hosts.body}</p>
             <div className="st-trace" aria-hidden><span className="ok">pypi.org</span><span className="ok">api.openai.com</span><span className="no">169.254.169.254</span></div>
           </li>
 
-          <li className="station" data-sheen data-card style={{ "--hue": "251,146,60", "--d": "2.7s" } as React.CSSProperties}>
+          <li className="station" data-sheen data-card style={{ "--d": "2.7s" } as React.CSSProperties}>
             <span className="st-node" aria-hidden />
-            <div className="st-head"><span className="st-n">04</span><h3>{CARDS.anchor.title}</h3><span className="st-k">proof</span></div>
+            <div className="st-head"><h3>{CARDS.anchor.title}</h3></div>
             <p>{CARDS.anchor.body}</p>
             <div className="st-trace" aria-hidden><span>{I.receipt}receipt</span><i /><span>{I.tree}merkle</span><i /><span className="end"><Mark className="h-[15px] w-[15px]" />{status.label}{status.live && <em className="live-dot" />}</span></div>
           </li>
