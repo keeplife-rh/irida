@@ -192,6 +192,12 @@ export function createApp({ ledger, runner, key, trial = null, rate = "0.0004", 
     try: tryCfg ? { account: tryCfg.account, seconds: tryCfg.seconds, allow: tryCfg.allow } : null }, key);
 
   const routes = [
+    // the API's front door: what this is, and where to look first
+    ["GET", /^\/$/, false, async () => ({ name: "Irida node", node: key.id, version: version || undefined,
+      about: "Sealed sandboxes for agents: internet by allowlist, keys that never enter, every request on a signed receipt.",
+      check: "npx irida prove " + (links.site ? links.site.replace("://", "://api.") : "<this url>"),
+      start: { node: "/v1/node", manifest: "/v1/manifest", canary: "/v1/canary", feed: "/v1/feed", try: "POST /v1/try" },
+      links: Object.fromEntries(Object.entries(links).filter(([, v]) => v)) })],
     ["GET", /^\/v1\/node$/, false, async () => ({ node: { id: key.id, pub: key.pub }, rate: fromMicro(rateM, 6), currency, deposit,
       unit: "second", workers: Object.keys(runner.images), runner: runner.kind, sandbox: runner.runtime === "runsc" ? "gvisor" : (runner.runtime || runner.kind), minBudget: fromMicro(minBudgetM, 6), maxBudget: fromMicro(maxBudgetM, 6),
       idleSeconds, settlement: "ledger", access: allowed ? "private" : "public",
