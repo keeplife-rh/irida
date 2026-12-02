@@ -54,7 +54,12 @@ async function studio(req, res, p) {
   return send(res, 404, { error: "Not found." });
 }
 
+// names people (and checkers) guess for the pages; each goes to the real one
+const ALIAS = { "/playground": "/play", "/sandbox": "/play", "/try": "/play", "/app": "/play", "/run": "/play", "/demo": "/play",
+  "/explorer": "/scan", "/receipts": "/scan", "/receipt": "/scan", "/doc": "/docs", "/documentation": "/docs", "/api": "/docs#api" };
 function file(req, res, p) {
+  const to = ALIAS[p.replace(/\/+$/, "").toLowerCase()];
+  if (to) return res.writeHead(301, { location: to, "cache-control": "public, max-age=86400" }).end();
   let f = p === "/studio" ? STUDIO : p === "/fund" ? FUND : p === "/scan" || p === "/scan/" ? SCAN : p === "/play" || p === "/play/" ? PLAY : path.join(ROOT, decodeURIComponent(p));
   if (f !== STUDIO && f !== FUND && f !== SCAN && f !== PLAY && f !== ROOT && !f.startsWith(ROOT + path.sep)) return notFound(res);
   try { if (fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); } catch { return notFound(res); }

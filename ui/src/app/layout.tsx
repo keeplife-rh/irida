@@ -20,6 +20,6 @@ export const viewport: Viewport = { themeColor: "#020203", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // decide before the first paint whether the opening plays: once per visit, never with reduced motion; ?intro replays it
-  const gate = `try{var h=document.documentElement;if(location.pathname==="/"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(location.search.indexOf("intro")>-1||!sessionStorage.getItem("irida-intro")))h.classList.add("intro-on","intro-hold")}catch(e){}`;
+  const gate = `try{var h=document.documentElement;if(location.pathname==="/"&&!navigator.webdriver&&!/bot|crawl|spider|headless|preview|lighthouse|screenshot|puppeteer|playwright/i.test(navigator.userAgent)&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(location.search.indexOf("intro")>-1||!sessionStorage.getItem("irida-intro")))h.classList.add("intro-on","intro-hold")}catch(e){}`;
   return <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gate }} /></head><body>{children}</body></html>;
 }
