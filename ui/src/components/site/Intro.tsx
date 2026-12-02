@@ -78,7 +78,8 @@ export default function Intro() {
       if (tl.time() >= tl.labels.open) return;
       tl.seek("open"); tl.timeScale(1.2);
     }
-    function onKey(e: KeyboardEvent) { if (["Escape", "Enter", " ", "ArrowDown", "PageDown"].includes(e.key)) { e.preventDefault(); skip(); } }
+    // only while the title is up; once the iris opens, keys belong to the page again (Enter on a link, Space on a question)
+    function onKey(e: KeyboardEvent) { if (tl.time() < tl.labels.open && ["Escape", "Enter", " ", "ArrowDown", "PageDown"].includes(e.key)) { e.preventDefault(); skip(); } }
     addEventListener("keydown", onKey); addEventListener("wheel", skip, { passive: true }); addEventListener("touchmove", skip, { passive: true });
     qt(".intro-skip")[0]?.addEventListener("click", skip);
     return () => { tl.kill(); finish(); };

@@ -22,11 +22,11 @@ export default function Navbar({ links = LINKS, cta = NAV_CTA }: NavbarProps) {
         <span className="text-[15px] font-medium tracking-[-0.02em]">Irida</span>
       </a>
       <div className="flex items-center gap-1 sm:gap-6">
-        <div className="hidden items-center gap-6 sm:flex">
+        <div className="nav-links-h">
           {links.map((l) => <a key={l.href} href={l.href} className="nav-link">{l.label}</a>)}
         </div>
-        <Social />
-        <a href={cta.href} className="glass-btn">{cta.label} <Arrow /></a>
+        <div className="nav-social"><Social /></div>
+        <a href={cta.href} className="glass-btn nav-cta-h">{cta.label} <Arrow /></a>
       </div>
     </nav>
   );

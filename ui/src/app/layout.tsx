@@ -10,7 +10,11 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], variable: "--
 export const metadata: Metadata = {
   title: "Irida · Let your agent out. Keep the keys in.",
   description: "A sealed machine for every AI agent run. It reaches only the hosts you name, uses your API keys without ever holding them, and leaves a signed receipt anchored on Robinhood Chain.",
-  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/favicon-32.png", type: "image/png", sizes: "32x32" }], apple: "/apple-touch-icon.png" },
+  metadataBase: new URL("https://irida.run"),
+  openGraph: { title: "Irida", description: "A sealed sandbox per run. One gate to the hosts you list. A signed receipt anyone can check.", url: "https://irida.run", siteName: "Irida", type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "An Irida receipt with its gate log and the seal of a checked signature" }] },
+  twitter: { card: "summary_large_image", site: "@irida_rh", images: ["/og.jpg"] },
+  icons: { icon: [{ url: "/favicon.ico?v=4", sizes: "48x48" }, { url: "/favicon-32.png?v=4", type: "image/png", sizes: "32x32" }], apple: "/apple-touch-icon.png?v=4" },
 };
 export const viewport: Viewport = { themeColor: "#020203", width: "device-width", initialScale: 1, viewportFit: "cover" };
 

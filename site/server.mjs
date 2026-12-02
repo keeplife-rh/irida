@@ -1,13 +1,18 @@
-// irida.run: serves web/ (the landing page, /docs), /play, /scan and /fund, and proxies the node for them.
+// irida.run: serves web/ (the landing page), /studio (owner panel) and the token API.
+//   GET  /api/token                  public: the CA once set, dead-address balance, finished burns
 //   GET  /api/scan/stats, /api/scan/node, /api/scan/receipt/:id, /api/scan/feed, /api/scan/canary, /api/scan/manifest   public, proxied for /scan
 //   *    /api/play/v1/*              /play: the visitor's own signed requests, passed to the node with their real address (the trial is per address)
+//   *    /api/studio/*               owner only (x-studio-key): token, buyback wallet, buyback and burn, supply burn
+// The studio key is generated on first start in data/burn/secrets.json (0600), or STUDIO_KEY in the environment.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
+import * as T from "./burn.mjs";
 
 const PORT = Number(process.env.PORT || 5820), HOST = process.env.HOST || "127.0.0.1";
 const ROOT = path.resolve(new URL("../web/", import.meta.url).pathname);
-const FUND = new URL("./fund.html", import.meta.url).pathname, SCAN = new URL("./scan.html", import.meta.url).pathname;
+const STUDIO = new URL("./studio.html", import.meta.url).pathname, FUND = new URL("./fund.html", import.meta.url).pathname, SCAN = new URL("./scan.html", import.meta.url).pathname;
 // the node /play talks to: on the VPS it is the local node, so the visitor's address reaches it as the forwarded hop it trusts
 const PLAY_NODE = (process.env.IRIDA_PLAY_NODE || "https://api.irida.run").replace(/\/$/, ""), PLAY = new URL("./play.html", import.meta.url).pathname;
 const SCAN_NODE = (process.env.IRIDA_SCAN_NODE || "https://api.irida.run").replace(/\/$/, "");
@@ -20,16 +25,44 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
   ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".woff": "font/woff" };
 
 const send = (res, code, obj) => { res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(obj)); };
+const body = (req) => new Promise((ok, bad) => {
+  let n = 0; const parts = [];
+  req.on("data", (b) => { n += b.length; if (n > 16_384) { bad(Object.assign(new Error("Body too large."), { status: 413 })); req.destroy(); } else parts.push(b); });
+  req.on("end", () => { try { ok(parts.length ? JSON.parse(Buffer.concat(parts).toString("utf8")) : {}); } catch { bad(Object.assign(new Error("Body must be JSON."), { status: 400 })); } });
+});
 const ipOf = (req) => (req.headers["x-real-ip"] || req.socket.remoteAddress || "").toString();
 
+// wrong keys lock an address out for 10 minutes after 10 tries
+const digest = (x) => crypto.createHash("sha256").update(String(x)).digest(), misses = new Map();
+function studioOk(req) {
+  const ip = ipOf(req), now = Date.now(), m = (misses.get(ip) || []).filter((t) => now - t < 10 * 60_000);
+  if (m.length >= 10) return "locked";
+  if (crypto.timingSafeEqual(digest(req.headers["x-studio-key"] || ""), digest(T.STUDIO_KEY))) return "ok";
+  misses.set(ip, [...m, now]); if (misses.size > 5000) misses.clear(); return "bad";
+}
+async function studio(req, res, p) {
+  const a = studioOk(req);
+  if (a !== "ok") return send(res, a === "locked" ? 429 : 401, { error: a === "locked" ? "Too many wrong keys. Wait 10 minutes." : "Wrong studio key." });
+  const k = `${req.method} ${p.slice("/api/studio".length)}`;
+  if (k === "GET /status") return send(res, 200, await T.status());
+  if (k === "POST /token") return send(res, 200, await T.saveToken(await body(req)));
+  if (k === "POST /wallet") return send(res, 200, T.saveKey((await body(req)).privateKey || ""));
+  if (k === "DELETE /wallet") return send(res, 200, T.removeKey());
+  if (k === "POST /buyback") return send(res, 200, await T.buyback((await body(req)).usd));
+  if (k === "POST /supply") return send(res, 200, await T.burnSupply((await body(req)).usd));
+  if (k === "POST /burn-held") return send(res, 200, await T.burnHeld());
+  return send(res, 404, { error: "Not found." });
+}
+
 function file(req, res, p) {
-  let f = p === "/fund" ? FUND : p === "/scan" || p === "/scan/" ? SCAN : p === "/play" || p === "/play/" ? PLAY : path.join(ROOT, decodeURIComponent(p));
-  if (f !== FUND && f !== SCAN && f !== PLAY && f !== ROOT && !f.startsWith(ROOT + path.sep)) return notFound(res);
+  let f = p === "/studio" ? STUDIO : p === "/fund" ? FUND : p === "/scan" || p === "/scan/" ? SCAN : p === "/play" || p === "/play/" ? PLAY : path.join(ROOT, decodeURIComponent(p));
+  if (f !== STUDIO && f !== FUND && f !== SCAN && f !== PLAY && f !== ROOT && !f.startsWith(ROOT + path.sep)) return notFound(res);
   try { if (fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); } catch { return notFound(res); }
   fs.stat(f, (err, st) => {
     if (err || !st.isFile()) return notFound(res);
     const ext = path.extname(f), headers = { "content-type": TYPES[ext] || "application/octet-stream",
       "cache-control": ext === ".html" ? "no-cache" : "public, max-age=604800", "x-content-type-options": "nosniff" };
+    if (f === STUDIO) Object.assign(headers, { "x-robots-tag": "noindex", "x-frame-options": "DENY", "referrer-policy": "no-referrer" });
     // ranges, so the hero video can seek and Safari will play it
     const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
     if (range && (ext === ".mp4" || ext === ".webm")) {
@@ -50,7 +83,7 @@ async function scan(res, p) {
   if (p === "/api/scan/stats") up = "/v1/stats";
   else if (p === "/api/scan/node") { up = "/v1/node"; ttl = 60_000; }
   else if (p === "/api/scan/anchors") { up = "/v1/anchors"; ttl = 30_000; }
-  else if (p === "/api/scan/feed") { up = "/v1/feed?limit=20"; ttl = 8_000; }
+  else if (p === "/api/scan/feed") { up = "/v1/feed?limit=200"; ttl = 15_000; }
   else if (p === "/api/scan/canary") { up = "/v1/canary"; ttl = 30_000; }
   else if (p === "/api/scan/manifest") { up = "/v1/manifest"; ttl = 300_000; }
   else { const m = /^\/api\/scan\/(receipt|proof)\/(0x[0-9a-f]{64})$/.exec(p); if (m) { up = m[1] === "proof" ? `/v1/receipts/${m[2]}/proof` : `/v1/receipts/${m[2]}`; ttl = m[1] === "proof" ? 60_000 : 3_600_000; } }
@@ -88,14 +121,20 @@ async function play(req, res, p) {
   res.end();
 }
 
-const notFound = (res) => { res.writeHead(404, { "content-type": "text/plain" }); res.end("Not found"); };
+// unknown addresses get the site's own 404 page (built with the landing), plain text only if that page is missing
+const notFound = (res) => fs.readFile(path.join(ROOT, "404.html"), (err, html) => {
+  if (err) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
+  res.writeHead(404, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }); res.end(html);
+});
 
 http.createServer(async (req, res) => {
   const p = new URL(req.url, "http://x").pathname;
   try {
+    if (p === "/api/token" && req.method === "GET") return send(res, 200, await T.publicView());
     if (p === "/api/cloud" && req.method === "GET") return send(res, 200, CLOUD);
     if (p.startsWith("/api/scan/") && req.method === "GET") return await scan(res, p);
     if (p.startsWith("/api/play/")) return await play(req, res, p);
+    if (p.startsWith("/api/studio/")) return await studio(req, res, p);
     if (p.startsWith("/api/")) return send(res, 404, { error: "Not found." });
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { error: "Method not allowed." });
     return file(req, res, p);

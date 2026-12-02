@@ -1,0 +1,106 @@
+/* Irida, the pages after the landing (playground, scan, receipts, fund, docs).
+   One accent, the orange of the seal. Blue only says "went through", red only says "refused".
+   Solid surfaces and a fine grain; the moving liquid stays on the landing hero. Loaded after each page's own styles. */
+:root{--bg:#050507;--surface:#0B0B0F;--surface-2:#111116;--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.14);
+  --fg:#F2F2F4;--body:#C2C2C8;--dim:#A3A3AA;--faint:#8A8A92;
+  --seal:#FB923C;--seal-soft:#FDBA74;--pass:#8CC8F0;--deny:#F87171;
+  --sig:var(--pass);--warm:var(--seal-soft);--bad:var(--deny);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --display:"Bodoni Moda",Didot,Georgia,serif;--fm:clamp(8px,1.2vw,16px)}
+html,body{background:var(--bg)!important;color:var(--fg);font-family:var(--sans)!important;letter-spacing:-.005em}
+body{min-height:100vh;display:flex;flex-direction:column;background-image:none!important}
+/* a still, fine grain so black is not flat; no motion, no colour */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:rgba(251,146,60,.32);color:#fff}
+.liquid-bg,.bezel{display:none!important}
+:focus-visible{outline:2px solid rgba(253,186,116,.75);outline-offset:2px}
+
+/* ===== nav: the same bar on every page, only the current link changes ===== */
+.site-nav{position:sticky;top:0;z-index:50;display:block!important;padding:16px 24px 0;margin:0 0 8px!important;width:100%}
+.site-nav::before{content:"";position:absolute;inset:0 0 -16px;background:linear-gradient(180deg,var(--bg) 55%,rgba(5,5,7,0));pointer-events:none}
+.nav-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 18px;border-radius:9999px;
+  background:#0D0D11;border:1px solid var(--line-2);box-shadow:0 10px 30px -12px rgba(0,0,0,.8)}
+.brand{display:flex;align-items:center;gap:8px;color:#fff!important;text-decoration:none;font:500 15px var(--sans);letter-spacing:-.02em}
+.brand img{width:26px;height:26px;margin:-4px 0;display:block}
+.nav-r{display:flex;align-items:center;gap:22px}
+.nav-links{display:flex;align-items:center;gap:22px}
+.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-links a[aria-current]{color:#fff;box-shadow:inset 0 -1px 0 var(--seal);padding-bottom:3px}
+.nav-cta{display:inline-flex;align-items:center;gap:7px;border-radius:9999px;padding:7px 14px;font-size:13px;color:#050507!important;background:#F2F2F4;text-decoration:none;font-weight:500;transition:background .2s}
+.nav-cta:hover{background:#fff}
+.nav-cta svg,.foot-links svg{width:10px;height:10px}
+.lenses{display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none}
+.lens-link{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--dim);border:1px solid transparent;transition:color .2s,border-color .2s}
+.lens-link:hover{color:#fff;border-color:var(--line-2)}
+.lens-link svg{width:14px;height:14px}
+@media (max-width:700px){.site-nav{padding:10px 12px 0}.nav-bar{padding:7px 7px 7px 14px}.nav-r{gap:14px}.nav-links{gap:14px}.nav-r .lenses{display:none}}
+@media (max-width:420px){.nav-cta{display:none}.nav-bar{padding-right:16px}}
+
+/* ===== footer, same as the landing ===== */
+.site-foot{position:relative;z-index:1;margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;
+  padding:28px calc(var(--fm) + 24px) 32px;border-top:1px solid var(--line);background:var(--bg)}
+.site-foot .brand{font-size:14px}.site-foot .brand img{width:22px;height:22px}
+.foot-links{display:flex;flex-wrap:wrap;gap:20px;font-size:13px}.foot-links a{color:var(--dim);text-decoration:none}.foot-links a:hover{color:#fff}
+.foot-social{display:flex;gap:18px;font-size:13px}.foot-social a{display:inline-flex;align-items:center;gap:8px;color:var(--dim);text-decoration:none}.foot-social a:hover{color:#fff}.foot-social svg{width:14px;height:14px}
+.foot-note{font-size:12px;color:var(--faint)}
+
+/* ===== page frame ===== */
+.wrap{position:relative;z-index:1;flex:1 0 auto;width:100%;max-width:1080px;margin:0 auto;padding:32px 24px 96px!important}
+@media (max-width:640px){.wrap{padding:24px 16px 72px!important}}
+
+/* type: a sharp serif for titles, sans for reading, mono only for data */
+h1{font:400 clamp(40px,6vw,68px)/1.02 var(--display)!important;letter-spacing:-.02em!important;margin:0 0 16px!important;color:#fff!important;background:none!important;-webkit-text-fill-color:currentColor;width:auto}
+h1 em,h1 i{font-style:italic;color:#B2B2B9}
+.lead{color:var(--body)!important;font-size:16.5px;line-height:1.65;max-width:62ch}
+.sub,.card .sub{color:var(--dim)!important}
+code{font-family:var(--mono)}
+
+/* surfaces: one border, a solid fill, no glow, no blur */
+.card,.tile{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card{padding:24px!important}
+.card h2{font:500 18px var(--sans)!important;letter-spacing:-.015em!important;color:#fff}
+.tile::after{display:none!important}
+.kv div,.howto div{background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.kv span{font:400 12px var(--sans)!important;letter-spacing:0;text-transform:none;color:var(--dim)}
+
+/* status is the only thing that gets a pill */
+.live{display:inline-flex;align-items:center;gap:8px;font:400 12.5px var(--sans)!important;letter-spacing:0!important;text-transform:none;color:var(--dim)!important;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:none}
+.live i{width:6px!important;height:6px!important;border-radius:50%;background:var(--pass)!important;box-shadow:none!important}
+
+/* controls */
+input,select,textarea{background:var(--bg)!important;border:1px solid var(--line-2)!important;border-radius:10px!important;color:var(--fg)}
+input:focus,select:focus,textarea:focus{border-color:rgba(253,186,116,.6)!important;box-shadow:0 0 0 3px rgba(251,146,60,.12)!important;outline:0}
+.btn{border-radius:999px!important;background:#F2F2F4!important;color:#050507!important;font-weight:500!important;box-shadow:none!important;transition:background .2s}
+.btn:hover:not(:disabled){background:#fff!important}
+.btn.ghost{background:none!important;color:#fff!important;border:1px solid var(--line-2)!important}
+.btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.06)!important}
+
+/* tables and logs */
+th{font:500 12px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--dim)!important;border-bottom-color:var(--line)!important}
+td{border-bottom-color:rgba(255,255,255,.06)!important;color:var(--body)}
+tr.row:hover td,tr.row:focus-visible td{background:rgba(255,255,255,.03)!important}
+pre.raw,.glog{background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+
+/* loading: a shimmer in the exact shape of what is coming, so nothing moves when it lands */
+.sk{display:inline-block;min-width:3ch;height:.9em;border-radius:4px;vertical-align:-.05em;color:transparent!important;
+  background:linear-gradient(90deg,rgba(255,255,255,.05) 0,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 100%) 0 0/200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* copy button on code blocks */
+.has-copy{position:relative}
+.copy-btn{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:7px;font:400 12px var(--sans);color:var(--body);background:#15151B;border:1px solid var(--line-2);cursor:pointer;opacity:.85}
+.copy-btn:hover{opacity:1;color:#fff}
+
+/* ===== the seal: pressed onto a receipt when this browser has checked its signature ===== */
+.seal{--c:var(--seal);position:relative;flex:none;width:88px;height:88px;color:var(--c);pointer-events:none}
+.seal svg{width:100%;height:100%;display:block;overflow:visible}
+.seal text{font:600 7.6px var(--mono);letter-spacing:.18em;fill:currentColor}
+.seal .seal-core{font:400 15px var(--display);letter-spacing:0;font-style:italic}
+.seal.press{animation:press .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes press{0%{opacity:0;transform:scale(1.6) rotate(-24deg)}55%{opacity:1}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+.seal{transform:rotate(-12deg)}
+.seal.bad{--c:var(--deny)}
+@media (prefers-reduced-motion:reduce){.seal.press{animation:none}}

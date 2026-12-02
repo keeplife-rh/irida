@@ -221,7 +221,7 @@ export function createApp({ ledger, runner, key, trial = null, rate = "0.0004", 
     }],
 
     ["GET", /^\/v1\/feed$/, false, async ({ req }) => {
-      const limit = Math.min(50, Math.max(1, Number(new URL(req.url, "http://x").searchParams.get("limit")) || 20));
+      const limit = Math.min(200, Math.max(1, Number(new URL(req.url, "http://x").searchParams.get("limit")) || 20));
       const canaries = new Set(ledger.canaries(200).map((c) => c.session).filter(Boolean));
       const posted = new Map();
       return { node: key.id, items: ledger.feed(limit).map((r) => {

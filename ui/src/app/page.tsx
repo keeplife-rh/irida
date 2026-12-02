@@ -14,7 +14,7 @@ import Intro from "@/components/site/Intro";
 import { FOOTER, LINKS } from "@/data/content";
 import Social from "@/components/site/Social";
 import GateReplay from "@/components/site/GateReplay";
-import { ProofSection, UsesSection, PricingSection } from "@/components/site/Sections";
+import { LiveStrip, ProofSection, CompareSection, UsesSection, PricingSection, FaqSection, ClosingSection } from "@/components/site/Sections";
 import { scroll } from "@/lib/scroll";
 
 const HeroPrism3D = dynamic(() => import("@/components/site/HeroPrism3D"), { ssr: false });
@@ -104,9 +104,13 @@ export default function Page() {
         <section id="how" className="feat" aria-label="How it works"><BentoSection /></section>
       </main>
       <div className="after">
+        <LiveStrip />
         <ProofSection />
+        <CompareSection />
         <UsesSection />
         <PricingSection />
+        <FaqSection />
+        <ClosingSection />
       </div>
       <footer className="site-foot">
         <a href="/" className="flex items-center gap-2 text-white" aria-label="Irida home"><Mark className="h-[22px] w-[22px]" /><span className="text-[14px] font-medium tracking-[-0.02em]">Irida</span></a>

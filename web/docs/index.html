@@ -4,9 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Irida Docs</title>
 <meta name="description" content="How to run code in an Irida sandbox, open the gate to the hosts you need, use API keys through the broker, and check receipts and anchors.">
-<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<meta property="og:image" content="https://irida.run/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@irida_rh"><meta name="twitter:image" content="https://irida.run/og.jpg">
+<link rel="icon" href="/favicon.ico?v=4" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#030305;--ink:#F5F6F8;--ink-2:rgba(255,255,255,.74);--muted:rgba(255,255,255,.5);--rule:rgba(255,255,255,.09);
   --ice:#7DD3FC;--cobalt:#1D4ED8;--amber:#FB923C;--pass:#7DD3FC;--deny:#F87171;--key:#FDBA74;
@@ -14,62 +15,60 @@
 *{box-sizing:border-box}html{scroll-padding-top:110px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.75 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
 a{color:var(--ink)}
-.bezel{position:fixed;inset:var(--fm);border-radius:28px;pointer-events:none;z-index:60;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 100vmax #020203,inset 0 1px 0 rgba(255,255,255,.12)}
-.liquid-bg{position:fixed;inset:var(--fm);z-index:0;border-radius:28px;overflow:hidden;pointer-events:none;background:#030305}
-.liquid-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* reading surface: liquid only at the far edges, the text column sits on still obsidian */
-.liquid-veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,3,5,.1),rgba(3,3,5,.8) 16%,rgba(3,3,5,.9) 50%,rgba(3,3,5,.8) 84%,rgba(3,3,5,.1))}
-@media (max-width:640px){.bezel,.liquid-bg{border-radius:20px}.liquid-veil{background:rgba(3,3,5,.85)}}
-.top{position:sticky;top:0;z-index:20;padding:calc(var(--fm) + 14px) calc(var(--fm) + 14px) 0}
-.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border-radius:9999px;position:relative;
-  background:rgba(16,16,20,.7);-webkit-backdrop-filter:blur(28px) saturate(165%);backdrop-filter:blur(28px) saturate(165%);box-shadow:inset 0 1px 1px rgba(255,255,255,.16)}
-.top .in::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font:500 15px var(--sans);letter-spacing:-.02em}
-.top nav{display:flex;align-items:center;gap:22px;font-size:13px}.top nav a{text-decoration:none;color:var(--muted);transition:color .2s}.top nav a:hover{color:#fff}
-.top nav a[aria-current]{color:#fff;padding:7px 14px;border-radius:9999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-.page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 calc(var(--fm) + 28px);display:grid;grid-template-columns:200px minmax(0,1fr);gap:64px}
+.page{position:relative;z-index:1;width:100%;flex:1 0 auto;max-width:1180px;margin:0 auto;padding:0 calc(var(--fm) + 28px);display:grid;grid-template-columns:200px minmax(0,1fr);gap:64px}
 aside{position:sticky;top:96px;align-self:start;padding:48px 0;font-size:13.5px;max-height:calc(100vh - 110px);overflow:auto}
 aside a{display:block;text-decoration:none;color:var(--muted);padding:5px 0 5px 14px;border-left:1px solid var(--rule);transition:color .2s,border-color .2s}
-aside a:hover{color:#fff}aside a.on{color:#fff;border-left-color:var(--ice)}
-aside b{display:block;font:500 10.5px var(--mono);letter-spacing:.14em;color:rgba(255,255,255,.38);margin:22px 0 8px}aside b:first-child{margin-top:0}
+aside a:hover{color:#fff}aside a.on{color:#fff;border-left-color:var(--seal)}
+aside b{display:block;font:500 12px var(--sans);color:var(--dim);margin:22px 0 8px}aside b:first-child{margin-top:0}
 main{padding:52px 0 120px;min-width:0;max-width:760px}
 h1{font:500 clamp(40px,5vw,60px)/1.05 var(--sans);letter-spacing:-.035em;margin:0 0 20px;
   background:linear-gradient(100deg,#fff 30%,#BFDBFE 62%,#C4B5FD 80%,#FDBA74);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
 h2{font:500 28px/1.2 var(--sans);letter-spacing:-.025em;margin:80px 0 14px;padding-top:28px;border-top:1px solid var(--rule)}
 h3{font:600 15px var(--sans);margin:32px 0 8px;color:#fff}
 p,li{color:var(--ink-2)}
-code{font:.84em var(--mono);color:#E0F2FE;background:rgba(125,211,252,.07);border:1px solid rgba(125,211,252,.16);border-radius:6px;padding:1px 6px}
+code{font:.84em var(--mono);color:#F2F2F4;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:1px 5px}
 pre{position:relative;background:rgba(12,12,16,.78);color:#E5E7EB;border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 20px;overflow-x:auto;font:13px/1.75 var(--mono);margin:16px 0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -24px rgba(0,0,0,.8)}
 pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}pre .c{color:rgba(255,255,255,.38)}pre .g{color:var(--ice)}pre .r{color:var(--deny)}pre .k{color:var(--key)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}th,td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}td{color:var(--ink-2)}
-td code{white-space:nowrap}
-.note{border:1px solid rgba(251,146,60,.22);background:linear-gradient(90deg,rgba(251,146,60,.08),rgba(251,146,60,.02));border-radius:14px;padding:14px 18px;margin:20px 0;font-size:14.5px;color:var(--ink-2)}
+td:first-child code{white-space:nowrap}td code{white-space:normal;overflow-wrap:anywhere}.tbl{overflow-x:auto;margin:16px 0}.tbl table{margin:0;min-width:520px}
+.note{border:1px solid rgba(251,146,60,.28);background:#0D0A08;border-radius:14px;padding:14px 18px;margin:20px 0;font-size:14.5px;color:var(--ink-2)}
 .lead{font-size:18px;line-height:1.7;color:rgba(255,255,255,.8)}
 ::selection{background:rgba(125,211,252,.3)}
-@media (max-width:860px){.page{grid-template-columns:minmax(0,1fr);gap:0;padding:0 calc(var(--fm) + 16px)}aside{display:none}.top nav a.hide{display:none}h2{margin-top:56px}}
-@media (max-width:520px){.top nav{gap:14px}}
-/* full bleed: no frame around the page */
-.bezel{display:none!important}.liquid-bg{inset:0!important;border-radius:0!important}
+@media (max-width:860px){.page{grid-template-columns:minmax(0,1fr);gap:0;padding:0 calc(var(--fm) + 16px)}aside{display:none}h2{margin-top:56px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dsearch{position:relative;margin:0 0 36px;max-width:420px}
+.dsearch input{width:100%;padding:10px 40px 10px 14px;font:14px var(--sans)}
+.dsearch kbd{position:absolute;right:10px;top:9px;font:12px var(--mono);color:var(--faint);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px}
+.qres{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#0D0D11;border:1px solid var(--line-2);border-radius:10px;box-shadow:0 20px 40px -20px #000;max-height:340px;overflow:auto}
+.qres a{display:block;padding:9px 10px;border-radius:7px;text-decoration:none;color:var(--body);font-size:13.5px;line-height:1.45}
+.qres a b{display:block;color:#fff;font-weight:500}.qres a mark{background:rgba(251,146,60,.25);color:#fff;border-radius:2px}
+.qres a:hover,.qres a[aria-selected=true]{background:rgba(255,255,255,.06)}
+.qres li.none{padding:9px 10px;color:var(--dim);font-size:13.5px}
+.has-copy pre{padding-top:42px}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:96px 0 0;padding-top:28px;border-top:1px solid var(--rule)}
+.next a{display:block;padding:18px 20px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--surface);transition:border-color .2s}
+.next a:hover{border-color:rgba(251,146,60,.5)}
+.next span{display:block;font-size:12.5px;color:var(--dim)}.next b{display:block;margin:4px 0;color:#fff;font-weight:500}.next em{font-style:normal;font-size:13.5px;color:var(--body)}
+@media (max-width:640px){.next{grid-template-columns:1fr}}
+main h2{scroll-margin-top:100px}
 </style>
+<link rel="stylesheet" href="/site.css?v=4">
 </head>
 <body>
-<div class="bezel" aria-hidden="true"></div>
-<div class="liquid-bg" aria-hidden="true"><canvas class="liquid-canvas"></canvas><i class="liquid-veil"></i></div>
-<div class="top"><div class="in">
-  <a class="brand" href="/"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="24" height="24" alt="" style="display:block">Irida</a>
-  <nav><a href="/docs" aria-current="page">Docs</a><a href="/play">Playground</a><a href="/scan">Scan</a></nav>
-</div></div>
+<header class="site-nav"><nav class="nav-bar" aria-label="Main"><a class="brand" href="/" aria-label="Irida home"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="26" height="26" alt=""><span>Irida</span></a><div class="nav-r"><div class="nav-links"><a href="/play">Playground</a><a href="/scan">Scan</a><a href="/docs" aria-current="page">Docs</a></div><ul class="lenses"><li><a class="lens-link" href="https://github.com/keeplife-rh/irida" target="_blank" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li><li><a class="lens-link" href="https://www.npmjs.com/package/irida" target="_blank" rel="noopener" aria-label="npm i irida" title="npm i irida"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li><li><a class="lens-link" href="https://x.com/irida_rh" target="_blank" rel="noopener" aria-label="Irida on X" title="Irida on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li></ul><a class="nav-cta" href="/play">Start a run <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a></div></nav></header>
+
 <div class="page">
-<aside>
-  <b>START</b><a href="#start">First run</a><a href="#account">Account and money</a>
-  <b>THE GATE</b><a href="#gate">Opening the gate</a><a href="#broker">Keys through the broker</a><a href="#limits">Rules and limits</a>
-  <b>PROOF</b><a href="#receipt">The receipt</a><a href="#anchor">Anchors</a><a href="#verify">Verifying</a><a href="#prove">Proving a node</a>
-  <b>BUILD</b><a href="#mcp">MCP for agents</a><a href="#sdk">SDK</a><a href="#api">HTTP API</a>
+<aside aria-label="On this page">
+  <b>Start</b><a href="#start">First run</a><a href="#account">Account and money</a>
+  <b>The gate</b><a href="#gate">Opening the gate</a><a href="#broker">Keys through the broker</a><a href="#limits">Rules and limits</a>
+  <b>Proof</b><a href="#receipt">The receipt</a><a href="#anchor">Anchors</a><a href="#verify">Verifying</a><a href="#prove">Proving a node</a>
+  <b>Build</b><a href="#mcp">MCP for agents</a><a href="#sdk">SDK</a><a href="#api">HTTP API</a>
 </aside>
-<main>
+<main data-copyable>
+<form class="dsearch" role="search" onsubmit="return false"><label class="sr" for="q">Search the docs</label><input id="q" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="qres"><kbd aria-hidden="true">/</kbd><ul id="qres" class="qres" hidden></ul></form>
 <h1>Irida docs</h1>
 <p class="lead">Irida runs code in a sealed sandbox, billed per second, with one way out: a gate that opens only to the hosts you name and adds your API keys outside the sandbox. Every request that tries to leave ends up in a signed receipt.</p>
 
@@ -83,14 +82,14 @@ hello
 <span class="g">✓ receipt signed</span>   ~/.irida/receipts/0x8c41….json
 <span class="g">✓ settled</span> 0.0004 · refund 0.2396 (ledger)</code></pre>
 <p>Install it if you use it often: <code>npm i -g irida</code>, then the command is <code>irida</code>. Without <code>--cloud</code> the command runs on your own machine and is metered and signed locally, with no money moving.</p>
-<table>
-<tr><th>FLAG</th><th>WHAT IT DOES</th></tr>
+<div class="tbl"><table>
+<tr><th>Flag</th><th>What it does</th></tr>
 <tr><td><code>--worker</code></td><td><code>shell</code>, <code>python</code> (3.12 with numpy and matplotlib) or <code>node</code> (24)</td></tr>
 <tr><td><code>--budget</code></td><td>Most USDG the session may hold. It stops when the budget runs out; the rest is refunded.</td></tr>
 <tr><td><code>--allow</code></td><td>Hosts the gate opens to, comma separated</td></tr>
 <tr><td><code>--secret</code></td><td>Names of stored keys the code may use through the broker</td></tr>
 <tr><td><code>--quiet</code></td><td>Hide the live gate lines</td></tr>
-</table>
+</table></div>
 
 <h2 id="account">Account and money</h2>
 <p><code>irida account --cloud</code> prints your account id, balance, trial and recent sessions. Sessions hold their budget when they open and pay for the seconds used when they close, per started second at 0.0004 USDG. Fund an account by depositing USDG to the vault on Robinhood Chain from the <a href="/fund">fund page</a> with your account id.</p>
@@ -138,8 +137,8 @@ irida gate: key "github" may not be used for DELETE /repos/you/app (allowed: GET
 <pre><code>await s.revoke({ hosts: ["api.github.com"], secrets: ["openai"] });</code></pre>
 
 <h2 id="limits">Rules and limits</h2>
-<table>
-<tr><th>RULE</th><th>VALUE</th></tr>
+<div class="tbl"><table>
+<tr><th>Rule</th><th>Value</th></tr>
 <tr><td>Ports</td><td>HTTPS on 443 through the tunnel; plain http on 80 to listed hosts</td></tr>
 <tr><td>Names</td><td>Host names only. Connecting by IP address is refused.</td></tr>
 <tr><td>Addresses</td><td>Names that resolve to private, loopback, link-local, carrier-grade NAT or metadata addresses are refused</td></tr>
@@ -148,7 +147,7 @@ irida gate: key "github" may not be used for DELETE /repos/you/app (allowed: GET
 <tr><td>Raw sockets</td><td>No route: the sandbox has only its own loopback</td></tr>
 <tr><td>Key rules</td><td>Up to 32 method and path rules per key, and an optional request ceiling per session</td></tr>
 <tr><td>Processes</td><td>A per-session process cap inside the sandbox; a fork flood stops there</td></tr>
-</table>
+</table></div>
 <div class="note">HTTPS through the tunnel is end to end between your code and the host, so the gate sees the host name and byte counts, not the content. Allow the hosts you would hand the session's data to, and send keys through the broker, where every call is checked against its rules.</div>
 
 <h2 id="receipt">The receipt</h2>
@@ -203,8 +202,8 @@ irida gate: key "github" may not be used for DELETE /repos/you/app (allowed: GET
 <h2 id="mcp">MCP for agents</h2>
 <pre><code><span class="c">$</span> claude mcp add irida -- npx -y irida mcp --allow pypi.org,files.pythonhosted.org,api.github.com</code></pre>
 <p><code>--allow</code> on the server is the ceiling: an agent may open the gate to those hosts, or fewer, never others. Without it the ceiling is the package registries (PyPI, npm) and GitHub. Keys the agent may use are the ones stored on the machine; the agent passes names, never values. <code>--max-budget</code> caps what one tool call may hold (default 0.10 USDG).</p>
-<table>
-<tr><th>TOOL</th><th>USE</th></tr>
+<div class="tbl"><table>
+<tr><th>Tool</th><th>Use</th></tr>
 <tr><td><code>irida_run</code></td><td>One job: code or command, input files, output files, <code>net: { allow, secrets }</code>, receipt</td></tr>
 <tr><td><code>irida_session_open</code></td><td>A sandbox that stays up across calls, gate set when it opens</td></tr>
 <tr><td><code>irida_exec</code></td><td>Run in an open session; /work persists</td></tr>
@@ -212,7 +211,7 @@ irida gate: key "github" may not be used for DELETE /repos/you/app (allowed: GET
 <tr><td><code>irida_account</code></td><td>Balance, permitted hosts, stored key names</td></tr>
 <tr><td><code>irida_quote</code>, <code>irida_verify</code>, <code>irida_receipts</code></td><td>Price, check and list receipts</td></tr>
 <tr><td><code>irida_prove</code></td><td>Check the node end to end before trusting it with keys or funds</td></tr>
-</table>
+</table></div>
 
 <h2 id="sdk">SDK</h2>
 <pre><code>import { cloud } from "irida";
@@ -227,8 +226,8 @@ console.log(receipt.net.log);</code></pre>
 
 <h2 id="api">HTTP API</h2>
 <p>Requests that touch an account are signed with its ed25519 key (headers <code>x-irida-key</code>, <code>x-irida-ts</code>, <code>x-irida-nonce</code>, <code>x-irida-sig</code> over method, path, time, nonce and the body's sha256). The CLI and SDK do this for you.</p>
-<table>
-<tr><th>ROUTE</th><th>WHAT</th></tr>
+<div class="tbl"><table>
+<tr><th>Route</th><th>What</th></tr>
 <tr><td><code>GET /v1/node</code></td><td>Rate, workers, gate support and limits, anchor settings</td></tr>
 <tr><td><code>POST /v1/sessions</code></td><td><code>{ worker, budget, net?: { allow: [], secrets: [{ name, origin, header, value, rules?, max? }] } }</code></td></tr>
 <tr><td><code>POST /v1/sessions/:id/exec</code></td><td><code>{ cmd }</code>; NDJSON stream of <code>stdout</code>, <code>stderr</code>, <code>gate</code> and <code>exit</code> lines</td></tr>
@@ -242,15 +241,41 @@ console.log(receipt.net.log);</code></pre>
 <tr><td><code>GET /v1/feed</code></td><td>Recent closed sessions: kind, seconds, paid, gate tallies, batch and anchor tx; accounts are never shown (public)</td></tr>
 <tr><td><code>GET /v1/canary</code></td><td>The node's self-checks: last result, streak and history (public)</td></tr>
 <tr><td><code>GET /v1/manifest</code></td><td>Who runs the node, signed by the node key (public)</td></tr>
-</table>
+</table></div>
+<nav class="next" aria-label="Next steps">
+  <a href="/play"><span>Try it</span><b>Run code in the Playground</b><em>A real sandbox from this browser, with a free first run.</em></a>
+  <a href="/scan"><span>Check one</span><b>Open a receipt on Irida Scan</b><em>Every closed session, verified in your browser.</em></a>
+</nav>
 </main>
 </div>
-<script src="/liquid.js" defer></script>
+
 <script>
-// highlight the section you are reading in the sidebar
-(()=>{const links=[...document.querySelectorAll("aside a")],map=new Map(links.map(a=>[a.getAttribute("href").slice(1),a]));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove("on"));map.get(e.target.id)?.classList.add("on")}})},{rootMargin:"-20% 0px -70% 0px"});
-map.forEach((_,id)=>{const el=document.getElementById(id);el&&io.observe(el)})})();
+// the section you are reading, lit in the sidebar: the last heading above the reading line, or the last one at the bottom of the page
+(()=>{const links=[...document.querySelectorAll("aside a")],heads=links.map((a)=>document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+let raf=0;const spy=()=>{raf=0;const line=innerHeight*.3,bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+  let k=0;heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<=line)k=i});if(bottom)k=heads.length-1;
+  links.forEach((l,i)=>{l.classList.toggle("on",i===k);if(i===k)l.setAttribute("aria-current","location");else l.removeAttribute("aria-current")})};
+addEventListener("scroll",()=>{raf||=requestAnimationFrame(spy)},{passive:true});addEventListener("resize",spy);spy()})();
+
+// search: every section is indexed by its heading and text; matches jump to the section
+(()=>{const q=document.getElementById("q"),out=document.getElementById("qres");if(!q)return;
+const idx=[...document.querySelectorAll("main h2[id]")].map((h)=>{let t="",n=h.nextElementSibling;while(n&&n.tagName!=="H2"&&!n.classList.contains("next")){t+=" "+n.textContent;n=n.nextElementSibling}return{id:h.id,title:h.textContent,text:t.replace(/\s+/g," ")}});
+const esc=(x)=>x.replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sel=-1;
+const show=()=>{const v=q.value.trim().toLowerCase();sel=-1;if(!v){out.hidden=true;return}
+  const hits=idx.map((s)=>{const i=s.text.toLowerCase().indexOf(v),inT=s.title.toLowerCase().includes(v);return{s,i,score:inT?0:i<0?-1:1}}).filter((h)=>h.score>=0).sort((a,b)=>a.score-b.score);
+  out.innerHTML=hits.length?hits.slice(0,8).map(({s,i})=>{const a=Math.max(0,i-40),frag=i<0?s.text.slice(0,90):s.text.slice(a,i+v.length+60);const m=frag.toLowerCase().indexOf(v);
+    const snip=m<0?esc(frag):esc(frag.slice(0,m))+"<mark>"+esc(frag.slice(m,m+v.length))+"</mark>"+esc(frag.slice(m+v.length));
+    return`<li><a href="#${s.id}"><b>${esc(s.title)}</b>${a>0?"…":""}${snip}…</a></li>`}).join(""):`<li class="none">Nothing in the docs mentions “${esc(q.value)}”.</li>`;out.hidden=false};
+q.addEventListener("input",show);
+q.addEventListener("keydown",(e)=>{const as=[...out.querySelectorAll("a")];if(e.key==="Escape"){q.value="";out.hidden=true;return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:-1)+as.length)%as.length;as.forEach((a,i)=>a.setAttribute("aria-selected",i===sel))}
+  if(e.key==="Enter"&&as.length){(as[sel]||as[0]).click()}});
+out.addEventListener("click",(e)=>{if(e.target.closest("a")){out.hidden=true}});
+document.addEventListener("click",(e)=>{if(!e.target.closest(".dsearch"))out.hidden=true});
+addEventListener("keydown",(e)=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}})})();
 </script>
+<footer class="site-foot"><a class="brand" href="/" aria-label="Irida home"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="22" height="22" alt=""><span>Irida</span></a><nav class="foot-links" aria-label="Footer"><a href="/play">Playground</a><a href="/scan">Scan</a><a href="/docs">Docs</a></nav><div class="foot-social"><a href="https://github.com/keeplife-rh/irida" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source</a><a href="https://www.npmjs.com/package/irida" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>Package</a><a href="https://x.com/irida_rh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@irida_rh</a></div><div class="foot-note">Anchored on Robinhood Chain · © 2026 Irida · MIT</div></footer>
+<script src="/site.js?v=4" defer></script>
 </body>
 </html>

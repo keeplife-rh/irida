@@ -3,7 +3,8 @@
 <title>Irida Scan</title>
 <meta name="description" content="Every sandbox session the Irida node has closed: its signed receipt, its gate log, its anchor. Checked in your browser.">
 <meta property="og:title" content="Irida Scan"><meta property="og:description" content="Every session, every second, every receipt. Verified in your browser, not by us.">
-<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<meta property="og:image" content="https://irida.run/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@irida_rh"><meta name="twitter:image" content="https://irida.run/og.jpg">
+<link rel="icon" href="/favicon.ico?v=4" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <style>
 :root{--bg:#12110E;--panel:rgba(28,26,22,.8);--fg:#EDE7DA;--dim:#9A9384;--faint:#6B655A;--line:rgba(237,231,218,.12);--sig:#7FD1B9;--warm:#E8C170;--bad:#F08A65;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
@@ -65,31 +66,53 @@ pre.raw{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12
 .kind{font:11px var(--mono);padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}.kind.k-canary{color:var(--sig);border-color:rgba(125,211,252,.3)}.kind.k-try{color:var(--warm);border-color:rgba(253,186,116,.3)}
 .dimc{color:var(--faint)}
 @media (max-width:640px){.checks{grid-template-columns:1fr}}
+.hours{margin:6px 0 18px}.hours figcaption{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--dim);margin-bottom:8px}
+.hbars{display:grid;grid-template-columns:repeat(24,1fr);align-items:end;gap:3px;height:64px;border-bottom:1px solid var(--line)}
+.hbars i{display:block;min-height:2px;border-radius:2px 2px 0 0;background:rgba(255,255,255,.22)}.hbars i.has{background:var(--pass)}.hbars i:hover{background:#fff}
+.haxis{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--faint);margin-top:6px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}
+.fseg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fseg button{border:0;background:none;color:var(--dim);font-size:13px;padding:7px 11px;border-radius:7px;cursor:pointer;min-height:34px}
+.fseg button:hover{color:#fff}.fseg button[aria-pressed=true]{background:rgba(255,255,255,.09);color:#fff}
+.fsel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}.fsel select{padding:7px 10px;font:13px var(--sans)}
+.fchk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--body);cursor:pointer;min-height:34px}.fchk input{width:16px;height:16px;accent-color:var(--seal);cursor:pointer}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+.batchnote{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}.batchnote a{color:var(--seal-soft)}
+.kind{color:var(--body);border-color:var(--line-2)!important}.kind.k-canary,.kind.k-try{color:var(--body)}
+.st{color:var(--pass)}.st.warn{color:var(--deny)}
+.verdict{position:relative;padding-right:120px!important;min-height:92px}
+.verdict .seal{position:absolute;right:18px;top:50%;margin-top:-44px}
+.verdict.ok{background:#0B0D10!important;border-color:rgba(140,200,240,.35)!important}.verdict.ok .mark{background:rgba(140,200,240,.12);color:var(--pass)}
+.verdict.bad{background:#110A0A!important}
+.execs details summary{cursor:pointer;list-style:none;color:var(--body)}.execs details summary::-webkit-details-marker{display:none}
+.execs details summary b{font-weight:400;color:var(--seal-soft);margin-left:6px;white-space:nowrap}.execs details[open] summary{margin-bottom:6px}.execs details[open] summary .cut{display:none}
+.execs details pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--body)}
+.checks li.sk-row b,.checks li.sk-row span{display:block}
+@media (max-width:540px){.verdict{padding-right:18px!important;padding-top:96px!important;flex-wrap:wrap}.verdict .seal{top:12px;right:auto;left:16px;margin-top:0;width:76px;height:76px}.filters{gap:8px}.fseg{width:100%;overflow-x:auto}.fseg button{flex:1 0 auto}}
+.rid{display:inline-block;font:400 .36em/1 var(--mono);color:var(--body);letter-spacing:0;vertical-align:.45em;margin-left:.2em}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/skin.css?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v=4">
 </head><body>
-<div class="bezel" aria-hidden="true"></div><div class="liquid-bg" aria-hidden="true"><canvas class="liquid-canvas"></canvas><i class="liquid-veil"></i></div>
+<header class="site-nav"><nav class="nav-bar" aria-label="Main"><a class="brand" href="/" aria-label="Irida home"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="26" height="26" alt=""><span>Irida</span></a><div class="nav-r"><div class="nav-links"><a href="/play">Playground</a><a href="/scan" aria-current="page">Scan</a><a href="/docs">Docs</a></div><ul class="lenses"><li><a class="lens-link" href="https://github.com/keeplife-rh/irida" target="_blank" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li><li><a class="lens-link" href="https://www.npmjs.com/package/irida" target="_blank" rel="noopener" aria-label="npm i irida" title="npm i irida"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a></li><li><a class="lens-link" href="https://x.com/irida_rh" target="_blank" rel="noopener" aria-label="Irida on X" title="Irida on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li></ul><a class="nav-cta" href="/play">Start a run <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a></div></nav></header>
 
 <div class="wrap">
-<header><a class="logo" href="/"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="24" height="24" alt="" style="display:block"><span>Irida</span></a>
-<nav class="links"><a href="/play">Playground</a><a href="/scan" aria-current="page">Scan</a><a href="/docs">Docs</a></nav></header>
-
 <main id="home">
   <div class="live"><i></i><b style="font-weight:inherit">Live · api.irida.run</b><span>· </span><span id="upd">loading</span></div>
   <h1>Irida Scan</h1>
   <p class="lead">Every sandbox session the node has closed, with the receipt it signed. Open one and your browser checks the signature itself, so you do not have to take our word for it.</p>
   <div class="tiles" aria-live="polite">
-    <div class="tile"><b id="t-sessions">-</b><span>sessions closed</span></div>
-    <div class="tile"><b id="t-seconds">-</b><span>seconds metered</span></div>
-    <div class="tile"><b id="t-paid">-</b><span>USDG paid for compute</span></div>
-    <div class="tile"><b id="t-accounts">-</b><span>accounts (keys)</span></div>
-    <div class="tile"><b id="t-rate">-</b><span>USDG per second</span></div>
+    <div class="tile"><b id="t-sessions"><span class="sk">0.0000</span></b><span>sessions closed</span></div>
+    <div class="tile"><b id="t-seconds"><span class="sk">0.0000</span></b><span>seconds metered</span></div>
+    <div class="tile"><b id="t-paid"><span class="sk">0.0000</span></b><span>USDG paid for compute</span></div>
+    <div class="tile"><b id="t-accounts"><span class="sk">0.0000</span></b><span>accounts (keys)</span></div>
+    <div class="tile"><b id="t-rate"><span class="sk">0.0000</span></b><span>USDG per second</span></div>
   </div>
-  <section class="card selfcheck" id="sc" hidden>
-    <div class="ghd"><h2>Self-check</h2><span class="hold" id="sc-when"></span></div>
+  <section class="card selfcheck" id="sc">
+    <div class="ghd"><h2>Self-check</h2><span class="hold" id="sc-when"><span class="sk" style="width:22ch"></span></span></div>
     <p class="sub" id="sc-sub">Every half hour the node runs a probe in a real sandbox and judges it from the signed receipt.</p>
-    <ul class="checks" id="sc-list"></ul>
+    <ul class="checks" id="sc-list" aria-busy="true"><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:22ch"></span></b><span><span class="sk" style="width:30ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:20ch"></span></b><span><span class="sk" style="width:28ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:24ch"></span></b><span><span class="sk" style="width:32ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:18ch"></span></b><span><span class="sk" style="width:26ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:26ch"></span></b><span><span class="sk" style="width:34ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:21ch"></span></b><span><span class="sk" style="width:29ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:23ch"></span></b><span><span class="sk" style="width:31ch"></span></span></li><li class="na sk-row"><i aria-hidden="true">·</i><b><span class="sk" style="width:19ch"></span></b><span><span class="sk" style="width:27ch"></span></span></li></ul>
     <div class="tamper"><p>Run the same checks against this node from your own machine. No key, no wallet: <code>npx irida prove</code></p><a class="btn ghost" id="sc-open" href="#">Open its receipt</a></div>
   </section>
   <section class="card">
@@ -99,10 +122,24 @@ pre.raw{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12
     <div class="note" id="findmsg" role="status"></div>
   </section>
   <section class="card">
-    <h2>Latest sessions</h2>
+    <div class="ghd"><h2>Latest sessions</h2><span class="hold" id="span"></span></div>
     <p class="sub">Newest first. Select a row to open its receipt.</p>
-    <div class="scroll"><table><thead><tr><th>Closed</th><th>Session</th><th class="hide">Run</th><th class="hide">Gate</th><th class="num">Seconds</th><th class="num">Paid (USDG)</th><th class="hide">Batch</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <figure class="hours" aria-labelledby="hours-c">
+      <figcaption id="hours-c"><span>Sessions closed per hour</span><span class="hold" id="hours-n"></span></figcaption>
+      <div class="hbars" id="hbars" role="img" aria-label="Loading sessions per hour"></div>
+      <div class="haxis" aria-hidden="true"><span id="h-from"></span><span>now</span></div>
+    </figure>
+    <div class="filters" role="group" aria-label="Filter sessions">
+      <div class="fseg" role="group" aria-label="Kind">
+        <button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="session" aria-pressed="false">Sessions</button><button type="button" data-kind="try" aria-pressed="false">Keyless runs</button><button type="button" data-kind="canary" aria-pressed="false">Self-checks</button>
+      </div>
+      <label class="fsel"><span>Worker</span><select id="f-worker"><option value="">Any</option><option value="python">Python</option><option value="node">Node</option><option value="shell">Shell</option></select></label>
+      <label class="fchk"><input type="checkbox" id="f-refused"> <span>With a refused request</span></label>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Closed</th><th>Session</th><th class="hide">Run</th><th class="hide">Gate</th><th class="num">Seconds</th><th class="num">Paid (USDG)</th></tr></thead><tbody id="rows"><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr><tr class="sk-tr"><td><span class="sk" style="width:7ch"></span></td><td><span class="sk" style="width:15ch"></span></td><td class="hide"><span class="sk" style="width:16ch"></span></td><td class="hide"><span class="sk" style="width:14ch"></span></td><td class="num"><span class="sk" style="width:2ch"></span></td><td class="num"><span class="sk" style="width:6ch"></span></td></tr></tbody></table></div>
     <div class="empty" id="empty" hidden></div>
+    <div class="pager" id="pager" hidden><span class="hold" id="pg-n"></span><div class="row2"><button class="btn ghost sm" id="pg-prev" type="button">Newer</button><button class="btn ghost sm" id="pg-next" type="button">Older</button></div></div>
+    <p class="batchnote" id="batchnote"><span class="sk" style="width:40ch"></span></p>
   </section>
   <section class="card">
     <h2>What a receipt proves</h2>
@@ -125,7 +162,7 @@ pre.raw{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12
     <div class="kv" id="fields"></div>
     <ul class="execs" id="execs"></ul>
     <div class="tamper">
-      <p id="tp">Try to fake it. Edit the seconds or the price below this line, then check again: the signature no longer matches.</p>
+      <p id="tp">Try to fake it. Press Edit a field, change the seconds or the price above, then Check again: the signature no longer matches.</p>
       <div class="row2"><button class="btn ghost" id="edit">Edit a field</button><button class="btn" id="recheck" hidden>Check again</button><button class="btn ghost" id="restore" hidden>Restore</button></div>
     </div>
   </section>
@@ -174,27 +211,59 @@ async function verify(r){
 }
 
 /* home */
+let FEED=[],PAGE=0;const PER=10,KIND={try:"keyless run",canary:"self-check",session:"session"};
+const F={kind:"",worker:"",refused:false};
 async function loadStats(){
   try{
-    const [s,n]=await Promise.all([get("/api/scan/stats"),get("/api/scan/node").catch(()=>null)]);
+    const [s,n,feed,anc]=await Promise.all([get("/api/scan/stats"),get("/api/scan/node").catch(()=>null),get("/api/scan/feed").catch(()=>null),get("/api/scan/anchors").catch(()=>null)]);
     $("t-sessions").textContent=num(s.sessions);$("t-seconds").textContent=num(s.seconds);$("t-paid").textContent=Number(s.paid).toFixed(4);
-    $("t-accounts").textContent=num(s.accounts);$("t-rate").textContent=n?Number(n.rate).toFixed(4):"-";
-    const feed=await get("/api/scan/feed").catch(()=>null);
-    const rows=feed?feed.items:(s.recent||[]);$("empty").hidden=rows.length>0;$("empty").textContent=rows.length?"":"No sessions yet.";
-    const kind={try:"keyless run",canary:"self-check",session:"session"};
-    $("rows").innerHTML=rows.map((r)=>`<tr class="row" tabindex="0" data-id="${esc(r.session)}"><td title="${esc(r.closed)}">${ago(r.closed)}</td><td>${short(r.session)}</td>`
-      +`<td class="hide"><span class="kind k-${esc(r.kind||"session")}">${esc(kind[r.kind]||"session")}</span> ${esc(r.worker)}</td>`
-      +`<td class="hide">${r.gate?`<span class="st">${num(r.gate.requests)} out</span>${r.gate.refused?` · <span class="st warn">${num(r.gate.refused)} refused</span>`:""}`:`<span class="dimc">no network</span>`}</td>`
-      +`<td class="num">${num(r.seconds)}</td><td class="num">${Number(r.paid).toFixed(4)}</td>`
-      +`<td class="hide">${r.batch==null?`<span class="dimc">next batch</span>`:`#${num(r.batch)}${r.anchored?" ⛓":""}`}</td></tr>`).join("");
-    loadCanary();
+    $("t-accounts").textContent=num(s.accounts);$("t-rate").textContent=n?Number(n.rate).toFixed(4):"not given";
+    FEED=feed?feed.items:(s.recent||[]);
+    hours();rows();batches(anc);loadCanary();
     $("upd").textContent="updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  }catch(e){$("upd").textContent="the node did not answer, retrying"}
+  }catch(e){
+    $("upd").textContent="the node did not answer, retrying";
+    if(!FEED.length){$("rows").innerHTML="";$("empty").hidden=false;$("empty").textContent="The node did not answer. This page tries again every 10 seconds.";$("pager").hidden=true}
+  }
 }
+function filtered(){return FEED.filter((r)=>(!F.kind||(r.kind||"session")===F.kind)&&(!F.worker||r.worker===F.worker)&&(!F.refused||(r.gate&&r.gate.refused>0)))}
+function rows(){
+  const list=filtered(),pages=Math.max(1,Math.ceil(list.length/PER));PAGE=Math.min(PAGE,pages-1);
+  const view=list.slice(PAGE*PER,PAGE*PER+PER);
+  $("rows").innerHTML=view.map((r)=>`<tr class="row" tabindex="0" data-id="${esc(r.session)}"><td title="${esc(r.closed)}">${ago(r.closed)}</td><td>${short(r.session)}</td>`
+    +`<td class="hide"><span class="kind">${esc(KIND[r.kind]||"session")}</span> ${esc(r.worker)}</td>`
+    +`<td class="hide">${r.gate?`<span class="st">${num(r.gate.requests)} through</span>${r.gate.refused?` · <span class="st warn">${num(r.gate.refused)} refused</span>`:""}`:`<span class="dimc">no network</span>`}</td>`
+    +`<td class="num">${num(r.seconds)}</td><td class="num">${Number(r.paid).toFixed(4)}</td></tr>`).join("");
+  $("empty").hidden=list.length>0;
+  $("empty").textContent=list.length?"":FEED.length?"No session in the latest "+FEED.length+" matches these filters.":"No sessions closed on this node yet. Run one in the Playground and it shows up here.";
+  $("pager").hidden=list.length<=PER;
+  $("pg-n").textContent=list.length?`${PAGE*PER+1} to ${Math.min(list.length,PAGE*PER+PER)} of ${list.length}${FEED.length>=200?" most recent":""}`:"";
+  $("pg-prev").disabled=PAGE===0;$("pg-next").disabled=PAGE>=pages-1;
+  $("span").textContent=FEED.length?`latest ${FEED.length}`:"";
+}
+// one bar per hour for the last 24 hours, counted from the feed
+function hours(){
+  const now=Date.now(),H=3600e3,c=new Array(24).fill(0);
+  for(const r of FEED){const k=Math.floor((now-Date.parse(r.closed))/H);if(k>=0&&k<24)c[23-k]++}
+  const oldest=FEED.length?Date.parse(FEED[FEED.length-1].closed):now,full=FEED.length<200||now-oldest>=24*H,max=Math.max(1,...c),tot=c.reduce((a,b)=>a+b,0);
+  $("hbars").innerHTML=c.map((v,i)=>`<i class="${v?"has":""}" style="height:${v?Math.max(6,Math.round(v/max*100)):3}%" title="${v} session${v===1?"":"s"}, ${23-i===0?"this hour":(23-i)+" h ago"}"></i>`).join("");
+  $("hbars").setAttribute("aria-label",`${tot} sessions closed in the last 24 hours, at most ${max} in one hour`);
+  $("hours-n").textContent=`${tot} in the last 24 h${full?"":" (latest 200 shown)"}`;$("h-from").textContent="24 h ago";
+}
+function batches(a){
+  const b=a&&a.batches&&a.batches[0];
+  if(!b){$("batchnote").textContent=`Receipts are sealed into a Merkle batch every ${a?Math.round(a.every/60):60} minutes. The first batch is sealed after the first hour of sessions.`;return}
+  $("batchnote").innerHTML=`Receipts are sealed into a Merkle batch every ${Math.round(a.every/60)} minutes. Latest: <b>batch #${num(b.n)}</b>, ${num(b.count)} receipt${b.count===1?"":"s"}, sealed ${ago(b.sealed)}`
+    +(b.tx?`, posted on chain in <a href="https://explorer.mainnet.chain.robinhood.com/tx/${esc(b.tx)}" target="_blank" rel="noopener">block ${esc(b.block)}</a>.`:".")+` Open any receipt to check its path to the batch head.`;
+}
+document.querySelectorAll(".fseg button").forEach((b)=>b.onclick=()=>{document.querySelectorAll(".fseg button").forEach((x)=>x.setAttribute("aria-pressed",x===b));F.kind=b.dataset.kind;PAGE=0;rows()});
+$("f-worker").onchange=(e)=>{F.worker=e.target.value;PAGE=0;rows()};
+$("f-refused").onchange=(e)=>{F.refused=e.target.checked;PAGE=0;rows()};
+$("pg-prev").onclick=()=>{PAGE=Math.max(0,PAGE-1);rows()};$("pg-next").onclick=()=>{PAGE++;rows()};
 async function loadCanary(){
-  let c;try{c=await get("/api/scan/canary")}catch{return}
-  const l=c.last;$("sc").hidden=false;
-  if(!l){$("sc-when").textContent="first run pending";$("sc-list").innerHTML="";$("sc-open").hidden=true;return}
+  let c;try{c=await get("/api/scan/canary")}catch{$("sc-when").textContent="the node did not answer";return}
+  const l=c.last;$("sc-list").removeAttribute("aria-busy");
+  if(!l){$("sc-when").textContent="first run pending";$("sc-list").innerHTML=`<li class="na"><i aria-hidden="true">·</i><b>The first self-check runs within ${Math.round((c.every||1800)/60)} minutes of the node starting.</b><span></span></li>`;$("sc-open").hidden=true;return}
   const mins=Math.max(0,Math.round((Date.now()-Date.parse(l.at))/60000));
   $("sc-when").innerHTML=`<span class="${l.ok?"st":"st warn"}">${l.ok?"passing":"failing"}</span> · ${mins} min ago · ${num(c.streak)} in a row`;
   $("sc-list").innerHTML=l.checks.map((x)=>`<li class="${x.ok===true?"ok":x.ok===false?"bad":"na"}"><i aria-hidden="true">${x.ok===true?"✓":x.ok===false?"✗":"·"}</i><b>${esc(x.label)}</b><span>${esc(x.detail||"")}</span></li>`).join("");
@@ -217,7 +286,8 @@ function describe(cmd){
   const dl=/^base64 < '(.+)'$/.exec(cmd);if(dl)return`<em>download</em> ${esc(dl[1])}`;
   if(/^find \. -type f -newer \.irida\/t /.test(cmd))return`<em>collect</em> the files the code wrote, sent back in the output`;
   const sz=/^\[ -f '(.+)' \] && wc -c < '\1'$/.exec(cmd);if(sz)return`<em>check</em> ${esc(sz[1])}`;
-  return esc(cmd.length>600?cmd.slice(0,600)+" …":cmd);
+  if(cmd.length<=160)return esc(cmd);
+  return`<details><summary>${esc(cmd.slice(0,160))}<span class="cut">…</span><b>Show all ${num(cmd.length)} characters</b></summary><pre>${esc(cmd)}</pre></details>`;
 }
 function fields(r,edit){
   const f=[["Seconds billed",r.seconds,"seconds"],["Paid",amt(r.paid)+" USDG","paid"],["Refunded",amt(r.refund)+" USDG"],["Budget held",amt(r.budget)+" USDG"],
@@ -225,16 +295,21 @@ function fields(r,edit){
     ["Opened",r.opened],["Closed",r.closed],["Account",r.account||"-"],["Signed by node",r.node&&r.node.id],["Output hash",r.output||"-"]];
   $("fields").innerHTML=f.map(([k,v,ed])=>`<div><span>${k}</span>${edit&&ed?`<input data-k="${ed}" value="${esc(ed==="paid"?amt(r.paid):v)}" aria-label="${k}">`:`<b>${esc(v)}</b>`}</div>`).join("");
 }
+// a round seal pressed onto the receipt: SIGNED and checked here, or BROKEN when a field no longer matches
+function seal(ok){const ring=ok?"SIGNED · ED25519 · CHECKED IN THIS BROWSER · ":"SIGNATURE DOES NOT MATCH · NOT VALID · ";
+  return`<div class="seal press ${ok?"":"bad"}" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="sr${ok?1:0}" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs>
+  <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="50" cy="50" r="29" fill="none" stroke="currentColor" stroke-width=".8"/>
+  <text><textPath href="#sr${ok?1:0}" textLength="236">${ring}</textPath></text><text x="50" y="${ok?56:56}" text-anchor="middle" class="seal-core">${ok?"sealed":"broken"}</text></svg></div>`}
 async function render(){
   const v=await verify(R);const el=$("verdict");
   el.className="verdict "+(v.ok?"ok":v.ok===false?"bad":"wait");
-  el.innerHTML=v.ok?`<div class="mark">✓</div><div><b>Valid. Signed by node ${short(R.node.id)}</b><span>Checked just now in your browser with ed25519. Nothing in this receipt was changed after the node signed it.</span></div>`
-    :v.ok===false?`<div class="mark">✗</div><div><b>Invalid</b><span>${esc(v.reason)}.${editing?" This is what a faked receipt looks like.":""}</span></div>`
+  el.innerHTML=v.ok?`<div class="mark">✓</div><div><b>Valid. Signed by node ${short(R.node.id)}</b><span>Checked just now in your browser with ed25519. Nothing in this receipt was changed after the node signed it.</span></div>${seal(true)}`
+    :v.ok===false?`<div class="mark">✗</div><div><b>Invalid</b><span>${esc(v.reason)}.${editing?" This is what a faked receipt looks like.":""}</span></div>${seal(false)}`
     :`<div class="mark">?</div><div><b>Not checked here</b><span>${esc(v.reason)}.</span></div>`;
 }
 async function openReceipt(id){
   $("home").hidden=true;$("one").hidden=false;window.scrollTo(0,0);
-  $("r-title").textContent="Receipt "+short(id);$("r-lead").textContent="Loading from the node…";
+  $("r-title").innerHTML=`Receipt <span class="rid">${esc(short(id))}</span>`;$("r-lead").textContent="Loading from the node…";
   $("verdict").className="verdict wait";$("verdict").innerHTML=`<div class="mark">…</div><div><b>Checking the signature</b><span>in your browser</span></div>`;
   $("fields").innerHTML="";$("execs").innerHTML="";$("again").hidden=true;
   try{R=await get("/api/scan/receipt/"+id)}catch(e){$("r-lead").textContent="No closed session with that id on this node.";return}
@@ -294,5 +369,7 @@ function route(){const m=location.hash.match(/^#(0x[0-9a-f]{64})$/);if(m)openRec
 window.addEventListener("hashchange",route);route();
 setInterval(()=>{if(!$("home").hidden&&!document.hidden)loadStats()},10000);
 </script>
-<script src="/liquid.js" defer></script>
+
+<footer class="site-foot"><a class="brand" href="/" aria-label="Irida home"><img src="/img/mark.png" srcset="/img/mark.png 1x, /img/mark@2x.png 2x" width="22" height="22" alt=""><span>Irida</span></a><nav class="foot-links" aria-label="Footer"><a href="/play">Playground</a><a href="/scan">Scan</a><a href="/docs">Docs</a></nav><div class="foot-social"><a href="https://github.com/keeplife-rh/irida" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source</a><a href="https://www.npmjs.com/package/irida" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>Package</a><a href="https://x.com/irida_rh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@irida_rh</a></div><div class="foot-note">Anchored on Robinhood Chain · © 2026 Irida · MIT</div></footer>
+<script src="/site.js?v=4" defer></script>
 </body></html>
