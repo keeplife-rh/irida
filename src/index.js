@@ -39,7 +39,7 @@ export function quote(seconds, rate = DEFAULT_RATE) {
   return fromMicro(BigInt(seconds) * toMicro(rate), 6);
 }
 
-// open({ cloud: "https://…" }) (or IRIDA_CLOUD set) runs in a Irida Cloud sandbox; otherwise local mode.
+// open({ cloud: "https://…" }) (or IRIDA_CLOUD set) runs in an Irida Cloud sandbox; otherwise local mode.
 export async function open(opts = {}) {
   const url = opts.cloud === true ? undefined : opts.cloud;
   if (opts.cloud || (process.env.IRIDA_CLOUD && opts.cloud !== false)) return cloudClient(url, { dir: opts.dir }).open(opts);

@@ -50,7 +50,7 @@ The key is added at the gate, outside the sandbox. The receipt lists every
 request: host, method, path, bytes, status and a hash of each brokered reply.
 
 Cloud mode (--cloud, --cloud <url> or IRIDA_CLOUD; bare --cloud uses IRIDA_CLOUD,\nelse ${DEFAULT_CLOUD}): the command runs in a sandbox
-on a Irida node, paid from your balance there (settlement: ledger). Your
+on an Irida node, paid from your balance there (settlement: ledger). Your
 account is your local key; \`irida account\` prints its id for funding.
 State lives in ~/.irida (IRIDA_HOME).`;
 
@@ -119,7 +119,7 @@ async function runCloud(f, cmd, url) {
     const allow = String(f.allow ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     const secrets = resolveSecrets(String(f.secret ?? "").split(",").map((x) => x.trim()).filter(Boolean));
     net = allow.length || secrets.length ? { allow, secrets } : undefined;
-    s = await c.open({ worker, budget: f.budget ?? "0.24", net, onTick: (t) => { line = `${warm("⧗")} metering  ${String(t.seconds).padStart(4)}s  ${bar(t.seconds, t.max)}  ${t.cost}`; draw(); } });
+    s = await c.open({ worker, budget: f.budget ?? "0.24", fit: f.budget == null, net, onTick: (t) => { line = `${warm("⧗")} metering  ${String(t.seconds).padStart(4)}s  ${bar(t.seconds, t.max)}  ${t.cost}`; draw(); } });
   } catch (e) {
     err(red("✗"), e.message);
     if (e.status === 402) err(dim(`  fund your account first: irida account --cloud ${c.url}`));

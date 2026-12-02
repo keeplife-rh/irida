@@ -1,4 +1,4 @@
-// The gate: the only way out of a Irida sandbox.
+// The gate: the only way out of an Irida sandbox.
 //
 // A session opened with `net` gets one gate. Code inside the sandbox has no network of its own; HTTP_PROXY points
 // at a bridge that hands every connection to this gate over a unix socket. The gate then:
@@ -143,7 +143,10 @@ export async function openGate({ net, listen, opened = Date.now(), limits = {}, 
     try { addrs = await resolve(host, { all: true }); } catch { return { error: `${host} does not resolve` }; }
     const ok = addrs.filter((a) => allowPrivate || isPublic(a.address));
     if (!ok.length || ok.length !== addrs.length) return { error: `${host} points at a private address` };
-    return { address: ok[0].address };
+    // IPv4 first: many hosts publish AAAA records while the node itself has no IPv6 route out, and a first connect
+    // to an unreachable v6 address fails the whole request. The rest are kept as fallbacks for tunnels.
+    const ordered = [...ok.filter((a) => a.family !== 6), ...ok.filter((a) => a.family === 6)].map((a) => a.address);
+    return { address: ordered[0], addresses: ordered };
   }
 
   const refuse = (sock, code, msg) => {
@@ -167,22 +170,34 @@ export async function openGate({ net, listen, opened = Date.now(), limits = {}, 
     if (!hostOk(host)) { add({ k: "deny", host, port, why: revoked.hosts.size && allowed(net.allow, host) ? "revoked" : "not allowed" }); return refuse(client, 403, `${host} is not on this session's allowlist`); }
     const where = await publicAddress(host);
     if (where.error) { add({ k: "deny", host, port, why: "address" }); return refuse(client, 403, where.error); }
-    const up = connect({ host: where.address, port, timeout: timeout });
+    // try each address in turn until one connects (at most three), so one dead route does not fail the tunnel
+    const up = await new Promise((done) => {
+      const tries = where.addresses.slice(0, 3);
+      const next = () => {
+        const s = connect({ host: tries.shift(), port, timeout: timeout });
+        const fail = () => { s.destroy(); if (tries.length) next(); else done(s); };
+        s.once("error", fail); s.once("timeout", fail);
+        s.once("connect", () => { s.off("error", fail); s.off("timeout", fail); done(s); });
+      };
+      next();
+    });
+    if (client.destroyed) { up.destroy(); add({ k: "tls", host, port, up: 0, down: 0, ms: Date.now() - t0, why: "client left" }); return; }
     let sent = head.length, got = 0;
     const row = { k: "tls", host, port, up: 0, down: 0, ms: 0 };
-    up.once("connect", () => {
+    const onUp = () => {
       up.setTimeout(0);
       onLog({ t: Date.now() - opened, k: "tls", host, port, open: true }); // shown live; the logged line comes when the tunnel closes
       client.write("HTTP/1.1 200 Connection Established\r\n\r\n");
       if (head.length) up.write(head);
       client.on("data", (b) => { sent += b.length; bytes += b.length; if (bytes > maxBytes) { client.destroy(); up.destroy(); } else up.write(b); });
       up.on("data", (b) => { got += b.length; bytes += b.length; if (bytes > maxBytes) { client.destroy(); up.destroy(); } else client.write(b); });
-    });
+    };
     let ended = false;
     const tun = { host, cut: () => { row.why = "revoked"; done(); } }; tunnels.add(tun);
     const done = () => { if (ended) return; ended = true; open.delete(done); tunnels.delete(tun); row.up = sent; row.down = got; row.ms = Date.now() - t0; add(row); client.destroy(); up.destroy(); };
     open.add(done);
     up.on("error", () => { if (!got && !sent) { row.why = "upstream"; } done(); });
+    if (up.destroyed) { row.why = "upstream"; done(); } else { up.setTimeout(0); onUp(); }
     up.on("timeout", () => { row.why = "timeout"; done(); });
     up.on("close", done); client.on("close", done); client.on("error", done);
   });

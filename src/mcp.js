@@ -54,7 +54,7 @@ const BUDGET = { type: "string", description: "Most USDG this may spend, e.g. \"
 export const TOOLS = [
   {
     name: "irida_run",
-    title: "Run code in a Irida sandbox",
+    title: "Run code in an Irida sandbox",
     description: "Run a command or a snippet of code in a sealed Irida Cloud sandbox (no network access, empty working directory), billed per second in USDG. " +
       "Returns stdout, stderr, exit code, seconds billed, amount paid and refunded, and a signed receipt that is verified before it is returned. " +
       "Give either `code` (run with the worker's interpreter) or `command` (a shell command line).",
@@ -67,7 +67,7 @@ export const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { title: "Run code in a Irida sandbox", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { title: "Run code in an Irida sandbox", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "irida_session_open",
@@ -107,7 +107,7 @@ export const TOOLS = [
   {
     name: "irida_verify",
     title: "Verify a receipt",
-    description: "Check a Irida receipt's ed25519 signature over its canonical JSON. Accepts a full session id (0x + 64 hex), a receipt URL, or the receipt JSON itself. Any edited field makes it invalid.",
+    description: "Check an Irida receipt's ed25519 signature over its canonical JSON. Accepts a full session id (0x + 64 hex), a receipt URL, or the receipt JSON itself. Any edited field makes it invalid.",
     inputSchema: { type: "object", properties: { receipt: { type: "string", description: "Session id, receipt URL, or receipt JSON." } }, required: ["receipt"], additionalProperties: false },
     annotations: { title: "Verify a receipt", readOnlyHint: true, openWorldHint: true },
   },
@@ -159,9 +159,9 @@ export function tools({ url = process.env.IRIDA_CLOUD || DEFAULT_CLOUD, dir, max
     return { allow, secrets: resolveSecrets(net.secrets ?? [], dir) };
   }
   async function openSession(worker, budget, net) {
-    try { return await c.open({ worker, budget: budgetOf(budget), net: netOf(net) }); }
+    try { return await c.open({ worker, budget: budgetOf(budget ?? "0.02"), fit: budget == null, net: netOf(net) }); }
     catch (e) {
-      if (e.status === 402) throw new Error(`Not enough balance on ${c.url} for a ${budget} USDG budget. Account ${c.account}. Call irida_account to see the balance and how to fund it.`);
+      if (e.status === 402) throw new Error(`Not enough balance on ${c.url} for a ${budget ?? "0.02"} USDG budget. Account ${c.account}. Call irida_account to see the balance and how to fund it.`);
       if (e.status === 429 || e.status === 409) throw new Error(`The node refused a new session: ${e.message}. Close any open session first (irida_session_close).`);
       throw new Error(e.message);
     }
@@ -235,7 +235,7 @@ export function tools({ url = process.env.IRIDA_CLOUD || DEFAULT_CLOUD, dir, max
   const receiptData = (r) => ({ ...receiptData0(r), gate: r.net ? { allow: r.net.allow, secrets: r.net.secrets.map((x) => x.name), requests: r.net.requests, denied: r.net.denied, log: r.net.log.slice(-50) } : null });
   const receiptLine = (d) => `${d.seconds}s billed · paid ${d.paid} USDG · refund ${d.refund} USDG${d.status === "budget_exhausted" ? " · stopped: budget ran out" : ""}\nreceipt ${d.session} (signature verified) ${d.receipt_url}${d.scan_url ? `\nanyone can check it: ${d.scan_url}` : ""}`;
 
-  async function run({ code, command, worker, budget = "0.02", files, outputs, net } = {}) {
+  async function run({ code, command, worker, budget, files, outputs, net } = {}) {
     const w = worker || (code ? "python" : "shell");
     if (!["python", "node", "shell"].includes(w)) return fail(`Unknown worker "${w}". Use python, node or shell.`);
     if (!code && !command) return fail("Give `code` or `command`.");
@@ -251,7 +251,7 @@ export function tools({ url = process.env.IRIDA_CLOUD || DEFAULT_CLOUD, dir, max
     return { ...ok(body ? `${head}\n${body}` : `${head}\n(no output)`, data), isError: !!error || r.status === "budget_exhausted" || (data.exit_code ?? 0) !== 0 };
   }
 
-  async function sessionOpen({ worker = "python", budget = "0.02", net } = {}) {
+  async function sessionOpen({ worker = "python", budget, net } = {}) {
     if (!["python", "node", "shell"].includes(worker)) return fail(`Unknown worker "${worker}". Use python, node or shell.`);
     let s;
     try { s = await openSession(worker, budget, net); } catch (e) { return fail(e.message); }

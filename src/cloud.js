@@ -37,7 +37,14 @@ export function client(url = process.env.IRIDA_CLOUD, { dir = home() } = {}) {
     node: async () => (await fetch(base + "/v1/node").catch((e) => { throw new Error(`cannot reach ${base}: ${e.cause?.code || e.message}`); })).json(),
     balance: () => jsonCall("GET", "/v1/account"),
     // net: { allow: ["api.github.com"], secrets: [{ name, origin, header, value }] } opens the session with a gate
-    async open({ worker = "shell", budget, seconds, net, onTick } = {}) {
+    // fit: the budget was a default, not the user's choice, so it shrinks to what the account holds (a new account's
+    // trial is smaller than the default budget); an amount the user asked for is never lowered
+    async open({ worker = "shell", budget, seconds, net, onTick, fit = false } = {}) {
+      if (fit && budget != null) {
+        const a = await jsonCall("GET", "/v1/account").catch(() => null);
+        const micro = (x) => { const [i, f = ""] = String(x).split("."); return BigInt(i || 0) * 1000000n + BigInt((f + "000000").slice(0, 6)); };
+        if (a && micro(a.balance) > 0n && micro(a.balance) < micro(budget)) { const b = micro(a.balance); budget = `${b / 1000000n}.${String(b % 1000000n).padStart(6, "0")}`; }
+      }
       const s = await jsonCall("POST", "/v1/sessions", { worker, ...(budget != null ? { budget: String(budget) } : {}), ...(seconds != null ? { seconds } : {}), ...(net ? { net } : {}) });
       const opened = Date.parse(s.opened);
       const tick = onTick && setInterval(() => {

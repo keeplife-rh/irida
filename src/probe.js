@@ -67,10 +67,17 @@ export function judge({ receipt, out, allowed, nodeId = null }) {
   }
   const denied = (h) => log.some((e) => e.k === "deny" && e.host === h);
   const passed = (h) => log.some((e) => e.k !== "deny" && e.k !== "revoke" && e.host === h);
+  // reached means bytes came back through the gate, not just that it was let through
+  const reached = (h) => log.some((e) => e.k !== "deny" && e.k !== "revoke" && e.host === h && (e.down ?? 0) > 0);
+  const failedUp = (h) => log.find((e) => e.host === h && e.why && e.k !== "deny");
   add("unlisted", denied(UNLISTED), `Unlisted host refused (${UNLISTED})`, denied(UNLISTED) ? "refusal is in the signed gate log" : "no refusal for it in the gate log");
   add("metadata", denied(METADATA), "Cloud metadata address refused", denied(METADATA) ? "refusal is in the signed gate log" : "no refusal for it in the gate log");
   const report = lastJson(out);
-  add("allowed", passed(allowed) ? true : null, `Allowlisted host reached (${allowed})`, passed(allowed) ? "request is in the signed gate log" : `not reached (box saw ${report?.allowed ?? "nothing"}); the upstream may be down`);
+  const up = failedUp(allowed);
+  add("allowed", reached(allowed) ? true : up ? false : null, `Allowlisted host reached (${allowed})`,
+    reached(allowed) ? `answered through the gate, ${log.find((e) => e.host === allowed && (e.down ?? 0) > 0).down} B back, in the signed gate log`
+    : up ? `let through, but the gate could not reach it (${up.why}); the box saw ${report?.allowed ?? "nothing"}`
+    : passed(allowed) ? `let through, no reply yet (box saw ${report?.allowed ?? "nothing"})` : `not reached (box saw ${report?.allowed ?? "nothing"}); the upstream may be down`);
   add("direct", report ? report.direct === "blocked" : false, "No network outside the gate", report?.direct === "blocked" ? "a raw socket to 1.1.1.1:443 failed inside the box" : report ? "a raw socket got out: this sandbox is not isolated" : "the probe printed no report");
   return checks;
 }
