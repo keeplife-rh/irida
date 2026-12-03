@@ -23,7 +23,7 @@ import { signReceipt } from "../src/receipt.js";
 import { toMicro, fromMicro, billedSeconds } from "../src/index.js";
 import { makeVerifier } from "../src/auth.js";
 import { parseNet, openGate, BROKER_HOST } from "./gate.js";
-import { probeCommand, judge, verdict } from "../src/probe.js";
+import { probeCommand, judge, verdict, DEMO_KEY } from "../src/probe.js";
 
 const MAX_BODY = 64 * 1024;
 const BODY_TIMEOUT_MS = 15_000; // a request body that has not arrived by then is dropped, so slow senders cannot hold connections open
@@ -147,7 +147,9 @@ export function createApp({ ledger, runner, key, trial = null, rate = "0.0004", 
     tryBusy++;
     try {
       ledger.refill(tryCfg.account, tryCfg.daily);
-      const net = runner.net ? parseNet({ allow: tryCfg.allow }) : null;
+      // a fresh demo key each run, made here and only ever added at the gate: the probe shows it never reaches the box
+      const demo = { name: DEMO_KEY.name, origin: DEMO_KEY.origin, value: "Bearer " + DEMO_KEY.prefix + randomBytes(16).toString("hex"), rules: DEMO_KEY.rules, max: DEMO_KEY.max };
+      const net = runner.net ? parseNet({ allow: tryCfg.allow, secrets: [demo] }) : null;
       const { id, s } = await openFor({ account: tryCfg.account, worker, budget: BigInt(tryCfg.seconds) * rateM, net });
       const out = { stdout: "", stderr: "" }; const LIM = 16_000;
       s.running = runner.exec(s.box, cmd, { onData: (k, b) => { s.hash.update(b); if (out[k].length < LIM) out[k] += b.toString("utf8"); } });

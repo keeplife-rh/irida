@@ -7,6 +7,9 @@
 //   unlisted  fetch https://example.com through the gate            -> the gate must refuse it, and log the refusal
 //   metadata  fetch http://169.254.169.254 (cloud credentials)      -> the gate must refuse it, and log the refusal
 //   allowed   fetch https://<first allowed host> through the gate   -> the gate must let it through, and log it
+//   key       call an echo API through the broker with the node's demo key -> the gate adds the key outside the box,
+//             the box's environment holds no key, and the echo of the box's own request comes back with the key redacted
+//             (keyless runs carry a fresh demo key each time, made on the node and never sent into the box)
 // The receipt is the judge for the gate checks (its log is signed by the node); the box's own report is only used for
 // the direct check, which the gate cannot see.
 import { createHash } from "node:crypto";
@@ -15,6 +18,8 @@ import { verifyReceipt } from "./receipt.js";
 export const UNLISTED = "example.com";
 export const METADATA = "169.254.169.254";
 const MARK = "irida-probe-v1";
+// the demo key keyless runs carry: a fresh random value each run, behind this name, for this echo API
+export const DEMO_KEY = { name: "echo", origin: "https://postman-echo.com", prefix: "irida-demo-", rules: ["GET /headers"], max: 3 };
 
 /** The command to run. Python's urllib follows the HTTPS_PROXY the gate sets; stderr is folded into stdout so the
  *  output hash in the receipt can be checked against exactly what came back. */
@@ -38,6 +43,15 @@ except Exception:
 r["unlisted"] = get("https://${UNLISTED}/")
 r["metadata"] = get("http://${METADATA}/latest/meta-data/")
 r["allowed"] = get("https://${allowed}/")
+import os
+r["key_in_env"] = any("${DEMO_KEY.prefix}" in v for v in os.environ.values())
+try:
+    gate = os.environ.get("IRIDA_GATE", "http://gate.irida")
+    h = json.loads(urllib.request.urlopen(urllib.request.Request(gate + "/${DEMO_KEY.name}/headers", headers={"user-agent": "irida-probe/1"}), timeout=10).read().decode()).get("headers", {})
+    a = h.get("authorization", "")
+    r["key_echo"] = "redacted" if "irida:redacted" in a else ("visible" if "${DEMO_KEY.prefix}" in a else ("none" if not a else "other"))
+except Exception as e:
+    r["key_echo"] = "error"
 print(json.dumps(r, sort_keys=True))
 PY`;
 }
@@ -78,6 +92,19 @@ export function judge({ receipt, out, allowed, nodeId = null }) {
     reached(allowed) ? `answered through the gate, ${log.find((e) => e.host === allowed && (e.down ?? 0) > 0).down} B back, in the signed gate log`
     : up ? `let through, but the gate could not reach it (${up.why}); the box saw ${report?.allowed ?? "nothing"}`
     : passed(allowed) ? `let through, no reply yet (box saw ${report?.allowed ?? "nothing"})` : `not reached (box saw ${report?.allowed ?? "nothing"}); the upstream may be down`);
+  // the brokered key, when the run carried the demo key (keyless runs and the canary on current nodes)
+  if ((receipt.net.secrets ?? []).some((x) => x.name === DEMO_KEY.name)) {
+    const used = log.find((e) => e.k === "broker" && e.secret === DEMO_KEY.name && e.status >= 200 && e.status < 300 && (e.down ?? 0) > 0);
+    const host = new URL(DEMO_KEY.origin).hostname;
+    add("keyused", used ? true : null, `Key added at the gate (${host})`,
+      used ? `the request left the gate with the key, ${used.down} B back, in the signed gate log` : `${host} did not answer through the broker (the echo API may be down)`);
+    const echo = report?.key_echo, env = report?.key_in_env;
+    add("keyhidden", env === true || echo === "visible" ? false : echo === "redacted" && env === false ? true : null, "Key never inside the box",
+      env === true ? "the key's value was in the box's environment"
+      : echo === "visible" ? "the echo carried the key's value back into the box"
+      : echo === "redacted" && env === false ? "no key in the box's environment, and the echo of its own request came back as [irida:redacted]"
+      : `could not check (echo: ${echo ?? "no report"})`);
+  }
   add("direct", report ? report.direct === "blocked" : false, "No network outside the gate", report?.direct === "blocked" ? "a raw socket to 1.1.1.1:443 failed inside the box" : report ? "a raw socket got out: this sandbox is not isolated" : "the probe printed no report");
   return checks;
 }
