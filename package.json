@@ -1,6 +1,6 @@
 {
   "name": "irida",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Per-second compute for agents: run any command locally or in a Irida Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
   "homepage": "https://irida.run",
   "repository": {
